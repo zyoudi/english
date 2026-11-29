@@ -99,7 +99,8 @@ mark{background:var(--y);color:#3a2a00;border-radius:6px;padding:0 4px;font-weig
 .lbox{width:min(440px,100%);text-align:center}
 .lbox h1{color:var(--coD);text-shadow:none}
 .lbox .deck{height:170px;margin:10px 20px 34px}.lbox .deck .w{font-size:34px}
-.lbox input{width:100%;min-height:50px;border-radius:14px;border:2px solid #bfe6df;padding:0 14px;font-size:17px;margin:6px 0;text-align:center;background:#fff}
+.lbox input{width:100%;min-height:50px;border-radius:14px;border:2px solid #bfe6df;padding:0 14px;font-size:17px;margin:6px 0;text-align:center;background:#fff;color:#123;-webkit-text-fill-color:#123;caret-color:#123;color-scheme:light}
+.lbox input::placeholder{color:#7a8a8a;-webkit-text-fill-color:#7a8a8a;opacity:1}
 .lbox .go{width:100%;margin-top:8px;background:var(--co);color:#fff}
 .plist{display:grid;gap:8px;margin:14px 0}
 .plist button{background:#fff;color:#10303a;display:flex;justify-content:space-between;align-items:center;border:2px solid #bfe6df}
@@ -463,7 +464,7 @@ function home(){
  <div class="stats"><div class="stat"><b>${ar(done)}</b><span>يوم من ${ar(DAYS)}</span></div><div class="stat"><b>${ar(learned)}</b><span>كلمة درستها</span></div><div class="stat"><b>${ar(mastered())}</b><span>ثابتة بالذاكرة</span></div><div class="stat"><b>${ar(avg())}%</b><span>معدل اختباراتك</span></div></div>
  <div class="bar"><i style="width:${(done/DAYS*100).toFixed(1)}%"></i></div>${lvBar()}
  <button class="go" id="go">${due?`🔁 مراجعة اليوم أولاً (${ar(due)})`:`${done?'أكمل':'ابدأ'} اليوم ${ar(cd)} ←`}</button>
- </div><div class="deck"><div class="c"></div><div class="c"></div><div class="c"><div class="w">${esc(w.w)}</div><div class="m">${esc(w.a)}</div><div class="s">${esc(w.s[0])}</div></div></div></div></header>
+ </div><div class="deck"><div class="c"></div><div class="c"></div><div class="c" id="hc" style="cursor:pointer;transition:opacity .35s"><div class="small" style="opacity:.6;font-size:12px">من كلمات اليوم ${ar(cd)}</div><div class="w">${esc(w.w)}</div><div class="m">${esc(w.a)}</div><div class="s">${esc(w.s[0])}</div></div></div></div></header>
  <section class="band"><div class="wrap">
  <div class="hub">
   <button data-h="srs" class="h1"><b>🔁 المراجعة المتباعدة</b><span>${due?ar(due)+' كلمة مستحقة اليوم':'لا شيء مستحق، أحسنت'}</span></button>
@@ -485,6 +486,9 @@ function home(){
  </div></section>`;
  document.getElementById('go').onclick=()=>location.hash=due?'srs':'day-'+cd;
  document.getElementById('lo').onclick=logout;
+ {const hc=document.getElementById('hc');if(hc){const L=day(cd).filter(x=>x.w.length>2);let k=0;hc.onclick=()=>location.hash='day-'+cd;
+  clearInterval(window._hcT);window._hcT=setInterval(()=>{if(!document.body.contains(hc)||!L.length){clearInterval(window._hcT);return}k=(k+1)%L.length;const x=L[k];hc.style.opacity=0;setTimeout(()=>{hc.querySelector('.w').textContent=x.w;hc.querySelector('.m').textContent=x.a;hc.querySelector('.s').textContent=x.s[0];hc.style.opacity=1},350)},3500);
+  const x0=L[0];if(x0){hc.querySelector('.w').textContent=x0.w;hc.querySelector('.m').textContent=x0.a;hc.querySelector('.s').textContent=x0.s[0]}}}
  app.querySelectorAll('.trk button').forEach(b=>b.onclick=()=>{setTrack(b.dataset.t);setLvTheme();home()});
  setTimeout(checkLevelUp,300);
  document.getElementById('st').onclick=()=>location.hash='settings';
