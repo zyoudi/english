@@ -629,7 +629,7 @@ Plain text only, no title, no markdown.`;
 
 // ---------- AI (Firebase AI Logic / Gemini) ----------
 const AI_MODELS=['gemini-flash-latest','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-4-hydrogen'];
-const RECAPTCHA_KEY='6Le21jcuAAAAAKgBHNYXI4yOJ5mSoaCXR1QEPwKZ'; // reCAPTCHA v3 site key (public)
+const RECAPTCHA_KEY=''; // Fraud Defense key 6Le21jcuAAAAAKgBHNYXI4yOJ5mSoaCXR1QEPwKZ (disabled until verified) // reCAPTCHA v3 site key (public)
 async function initAI(){
  try{
   const V='12.0.0';
@@ -641,7 +641,7 @@ async function initAI(){
   let good=LS.get('v30model',null);
   const tryModels=good?[good,...AI_MODELS.filter(x=>x!==good)]:AI_MODELS;
   let noStream=false;
-  ai=async(input,opts={})=>{
+  const aiRaw=async(input,opts={})=>{
    const prompt=typeof input==='string'?input:input.map(m=>(m.role==='user'?'Student: ':'Tutor: ')+m.content).join('\n\n')+'\n\nTutor:';
    let lastErr=null;
    for(const name of tryModels){
@@ -657,6 +657,7 @@ async function initAI(){
    }
    throw lastErr;
   };
+  ai=(input,opts={})=>Promise.race([aiRaw(input,opts),new Promise((_,rej)=>setTimeout(()=>rej(new Error('انتهى وقت الانتظار (45 ثانية) بدون رد من الخادم')),45000))]);
  }catch(e){ai=null}
 }
 
