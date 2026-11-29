@@ -537,6 +537,7 @@ const top=(t,extra='')=>`<div class="top"><button id="bk">→ الرئيسية</
 const bindBack=()=>{const b=document.getElementById('bk');if(b)b.onclick=()=>{location.hash=''}};
 // ---------- views ----------
 function home(){
+ if(!st.welc&&!st.placed&&!st.placeSkip)return welcomeView();
  const done=Object.keys(st.done).length,cd=curDay(),learned=Math.min(done*PER,W.length),wrongN=Object.keys(st.wrong).length,due=dueList().length;
  const t=trk(),dl=(day(cd)[0]||{}).l||'',qd=st.done[cd]!=null,sd=!!LS.get('v30story'+sfx()+cd,null);
  const sx=slNext();
@@ -1434,8 +1435,8 @@ function placeView(){
   <div style="font-size:54px">🎯</div><h2>اختبار تحديد المستوى (اختياري)</h2>
   <p>٤٠ سؤال ثابت مقسّمة على ٥ مستويات (A1 → C1)، مبنية على كلمات <b>Oxford 3000/5000</b> حسب المستوى وقواعد كل مستوى. نصعّد شوية شوية ونوقف أول ما يصعب عليك.</p>
   <p class="small">بالنهاية نكلك من وين ننصحك تبدي، وإنت تقرر. لا تخمّن: إذا ما تعرف اضغط <b>«ما أعرف»</b>.</p>
-  <div class="btns"><button class="p" id="pgo">ابدأ الاختبار</button><button id="psk">مو هسه</button></div></div></section>`;
-  bindBack();document.getElementById('pgo').onclick=()=>stage(0);
+  <div class="btns"><button class="p" id="pgo">ابدأ الاختبار</button><button id="pef">🌍 الاختبار الرسمي EF SET</button><button id="psk">مو هسه</button></div></div></section>`;
+  bindBack();document.getElementById('pgo').onclick=()=>stage(0);document.getElementById('pef').onclick=()=>location.hash='efset';
   document.getElementById('psk').onclick=()=>{st.placeSkip=1;save();location.hash=''};scrollTo(0,0)};
  const stage=k=>{const L=LV[k],qs=PLACE_Q[L];let i=0,ok=0;
   const draw=()=>{
@@ -1470,6 +1471,55 @@ function placeView(){
   setTimeout(()=>celebrate('مستواك '+placed+' 🎯',null),300);scrollTo(0,0)};
  intro();
 }
+
+// first-open welcome: choose to take the placement test, pick a level, or start from zero
+function welcomeView(){
+ const names={A1:'مبتدئ',A2:'أساسي',B1:'متوسط',B2:'فوق المتوسط',C1:'متقدم'};
+ app.innerHTML=`<section class="band"><div class="quiz qbox res" style="margin-top:30px">
+  <div class="big">👋</div><h2 style="margin:6px 0">أهلاً ${esc(me&&me.name||'')}!</h2>
+  <p style="font-size:17px">حتى تعرف مستواك ومن وين تبدي:</p>
+  <div class="btns" style="flex-direction:column"><button class="p" id="wt">🎯 سوّي اختبار تحديد المستوى (٥ دقايق)</button>
+  <button id="wef">🌍 الاختبار الرسمي العالمي EF SET (مجاني)</button>
+  <button id="w0">🌱 أبدي من الصفر</button></div>
+  <p class="small" style="margin-top:14px">تكدر تسوي الاختبار بأي وقت من «أدواتي».</p></div></section>`;
+ document.getElementById('wt').onclick=()=>{st.welc=1;save();location.hash='place'};
+ document.getElementById('w0').onclick=()=>{st.welc=1;st.placeSkip=1;save();home()};
+ document.getElementById('wef').onclick=()=>{st.welc=1;save();location.hash='efset'};
+ app.querySelectorAll('.wl').forEach(b=>b.onclick=()=>{const lv=b.dataset.l;st.welc=1;
+  if(lv==='A1'){st.placeSkip=1;save();return home()}
+  applyLevel(lv,{self:1})});
+ scrollTo(0,0);
+}
+
+// apply a level: mark easier days/lessons as known and jump to the first day of that level
+function applyLevel(lv,extra){
+ const LV=['A1','A2','B1','B2','C1'];if(lv==='C2')lv='C1';const below=LV.slice(0,LV.indexOf(lv));
+ const idx=BASE.findIndex(x=>x.l===lv),recDay=Math.min(DAYS,Math.max(1,Math.ceil(Math.max(0,idx)/PER)+1));
+ if(trk()!=='gen')setTrack('gen');
+ for(let d=1;d<recDay;d++)if(st.done[d]==null){st.done[d]=100;st.skip[d]=1}
+ st.sentSeen=st.sentSeen||{};SL.forEach((l,n)=>{if(below.includes(l.lv)&&!slDone(n))st.sentSeen[n]=today()-1});
+ st.placed=Object.assign({lv,at:today(),day:recDay,applied:1},extra||{});delete st.placeSkip;st.welc=1;save();setLvTheme();
+ location.hash=recDay>1?'day-'+recDay:'';
+}
+// official EF SET test (efset.org): take it there, then enter the score here
+function efsetView(){
+ const lvOf=n=>n<=30?'A1':n<=40?'A2':n<=50?'B1':n<=60?'B2':n<=70?'C1':'C2';
+ app.innerHTML=top('🌍 الاختبار الرسمي EF SET')+`<section class="band"><div class="quiz qbox">
+  <p><b>EF SET</b> اختبار إنجليزي عالمي ومجاني، مطابق لمستويات <b>CEFR</b> (A1 → C2)، ويستعمله أكثر من ٣٠٠٠ مدرسة وشركة. يفحص القراءة والاستماع، ويتغيّر صعوبته حسب أجوبتك.</p>
+  <ol style="line-height:1.9;padding-inline-start:20px">
+   <li>اضغط الزر وسوّي الاختبار (تحتاج سماعات ومكان هادي).</li>
+   <li>بالنتيجة يطلعلك رقم من ١٠٠ ومستوى مثل <b>B1</b>.</li>
+   <li>ارجع هنا واكتب الرقم، والموقع يبديك من مستواك.</li></ol>
+  <div class="btns"><a class="p" href="https://www.efset.org/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:14px;background:var(--co);color:#fff;font-weight:700;text-decoration:none">🌍 افتح الاختبار ←</a></div>
+  <label class="fl" style="margin-top:16px">نتيجتك بـ EF SET (من ١٠٠)<input id="efn" type="number" inputmode="numeric" min="1" max="100" dir="ltr" placeholder="مثلاً 47"></label>
+  <div id="efm" class="fb" hidden></div>
+  <div class="btns"><button class="p" id="efa" disabled style="opacity:.6">✅ ابدأ من مستواي</button><button id="efb">رجوع</button></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">${[['1–30','A1'],['31–40','A2'],['41–50','B1'],['51–60','B2'],['61–70','C1'],['71–100','C2']].map(x=>`<div class="small" style="text-align:center;border:1px solid var(--line);border-radius:10px;padding:6px"><b>${x[1]}</b><br><span dir="ltr">${x[0]}</span></div>`).join('')}</div></div></section>`;
+ bindBack();const n=document.getElementById('efn'),m=document.getElementById('efm'),a=document.getElementById('efa');
+ n.oninput=()=>{const v=+n.value;if(v>=1&&v<=100){const l=lvOf(v);m.hidden=false;m.innerHTML=`مستواك <b>${l}</b>${l==='C2'?' (نبديك من آخر مستوى بالموقع C1)':''}`;a.disabled=false;a.style.opacity=1}else{m.hidden=true;a.disabled=true;a.style.opacity=.6}};
+ a.onclick=()=>{const v=+n.value,l=lvOf(v);applyLevel(l,{efset:v,res:null})};
+ document.getElementById('efb').onclick=()=>history.back();scrollTo(0,0);
+}
 // ---------- videos & podcasts ----------
 const POD_REC=[
  ['A1–A2','BBC Learning English','قصيرة وواضحة، بيها ترجمة إنجليزية','https://www.youtube.com/@bbclearningenglish'],
@@ -1484,6 +1534,7 @@ const ytId=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\
 function podView(){
  const L=st.pods=st.pods||[];
  app.innerHTML=top('🎬 فيديوهات وبودكاست')+`<section class="band"><div class="wrap" style="max-width:720px">
+ <div id="ghv">${ghVideosHTML()}</div>
  <div class="qbox"><h2 style="margin-top:0">➕ أضف فيديو لقائمتك الخاصة</h2>
   <p class="small">الصق رابط يوتيوب (من زر Share ← Copy link) أو رابط ملف صوت mp3، ويصير يشتغل داخل الموقع.</p>
   <label class="fl">الرابط<input id="pu" dir="ltr" placeholder="https://youtu.be/..."></label>
@@ -1502,6 +1553,8 @@ function podView(){
  </div></section>`;
  bindBack();
  bindSharedVideos(podView);
+ bindGhVideos(podView);
+ if(!GHV||Date.now()-GHV.t>5*60e3)loadGhVideos().then(()=>{if(/^#?pod/.test(location.hash)){const y=scrollY;podView();scrollTo(0,y)}});
  if(SHARED_V==null)loadSharedVideos().then(()=>{if(/^#?pod/.test(location.hash))podView()});
  document.getElementById('pa').onclick=()=>{const u=document.getElementById('pu').value.trim(),t=document.getElementById('pt').value.trim(),m=document.getElementById('pm');
   const id=ytId(u);if(!id&&!/^https?:\/\/.+\.(mp3|m4a|aac|ogg|wav)(\?|$)/i.test(u)){m.textContent='❌ الرابط لازم يكون يوتيوب أو ملف صوت mp3';return}
@@ -1675,6 +1728,32 @@ function bindSharedVideos(rerender){
   if(!id){m.textContent='❌ لازم رابط يوتيوب';return}aa.disabled=true;m.textContent='جاري الحفظ…';
   try{await saveSharedVideos([{id,t:t.slice(0,90),lv,at:Date.now()},...L]);rerender()}catch(e){aa.disabled=false;m.textContent='❌ ما انحفظ: '+String(e.message||e).slice(0,120)+' (تأكد من قواعد Firestore)'}};
 }
+
+// ---------- video files uploaded to the GitHub repo folder "videos" ----------
+const GH_REPO='zyoudi/english',GH_DIR='videos';
+let GHV=LS.get('v31ghv',null);
+async function loadGhVideos(){
+ try{const r=await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${GH_DIR}`,{cache:'no-store'});
+  if(r.status===404){GHV={t:Date.now(),l:[]}}else if(r.ok){const j=await r.json();GHV={t:Date.now(),l:j.filter(f=>f.type==='file'&&/\.(mp4|m4v|mov|webm|mp3|m4a)$/i.test(f.name)).map(f=>({n:f.name,s:f.size}))}}
+  LS.set('v31ghv',GHV)}catch(e){}
+ if(!GHV||Date.now()-GHV.t>5*60e3)GHV={t:Date.now(),l:(GHV&&GHV.l)||[]};
+ return GHV;
+}
+const ghTitle=n=>n.replace(/\.[^.]+$/,'').replace(/^(A1|A2|B1|B2|C1|C2)[\s_\-]+/i,'').replace(/[_\-]+/g,' ').trim();
+const ghLv=n=>(n.match(/^(A1|A2|B1|B2|C1|C2)[\s_\-]/i)||[])[1]||'';
+function ghVideosHTML(){
+ if(!GHV)return `<h2 class="xh">🎞️ فيديوهات الموقع</h2><p class="small">جاري التحميل…</p>`;
+ const L=GHV.l;st.vseen=st.vseen||{};if(!L.length)return isAdmin()||!SHARED_V||!SHARED_V.length?`<h2 class="xh">🎞️ فيديوهات الموقع</h2><p class="small">بعد ماكو فيديوهات.</p>`:'';
+ const ord=['A1','A2','B1','B2','C1','C2',''];const G=ord.map(lv=>[lv,L.filter(x=>ghLv(x.n).toUpperCase()===lv)]).filter(g=>g[1].length);
+ const card=(x)=>{const k='gh:'+x.n,au=/\.(mp3|m4a)$/i.test(x.n);return `<div class="qbox" style="padding:12px">
+  ${au?`<audio controls preload="none" style="width:100%" src="${GH_DIR}/${encodeURIComponent(x.n)}"></audio>`:`<video controls playsinline preload="metadata" style="width:100%;border-radius:14px;background:#000;aspect-ratio:16/9" src="${GH_DIR}/${encodeURIComponent(x.n)}#t=0.1"></video>`}
+  <div style="display:flex;align-items:center;gap:8px;margin-top:8px">${ghLv(x.n)?`<span class="lt">${ghLv(x.n).toUpperCase()}</span>`:''}<b style="flex:1">${st.vseen[k]?'✅ ':''}${esc(ghTitle(x.n))}</b>
+  <button class="ghd" data-k="${esc(k)}" style="background:var(--co2);min-height:36px;font-size:13px">${st.vseen[k]?'رجّعه':'✓ شفته'}</button></div></div>`};
+ return `<h2 class="xh">🎞️ فيديوهات الموقع (${ar(L.length)})</h2>`+G.map(([lv,xs])=>`<h3 style="margin:16px 0 8px">${lv?'مستوى '+lv:'بدون مستوى'} <span class="small">(${ar(xs.filter(x=>st.vseen['gh:'+x.n]).length)}/${ar(xs.length)})</span></h3><div style="display:grid;gap:14px">${xs.map(card).join('')}</div>`).join('');
+}
+function bindGhVideos(rerender){
+ app.querySelectorAll('.ghd').forEach(b=>b.onclick=()=>{const k=b.dataset.k;st.vseen=st.vseen||{};if(st.vseen[k])delete st.vseen[k];else st.vseen[k]=1;save();rerender()});
+}
 // ---------- plan ----------
 function planView(){
  app.innerHTML=top('🗺️ خطة ٦ أشهر')+`<section class="band"><div class="quiz"><div class="qbox">
@@ -1716,6 +1795,7 @@ function route(){
  if(m=h.match(/^sl-(\d+)$/))return sentLesson(+m[1]);
  if(m=h.match(/^sq-(\d+)$/))return sentQuiz(+m[1]);
  if(m=h.match(/^sr-(\d+)$/))return sentReview(+m[1]);
+ if(h==='efset')return efsetView();
  if(m=h.match(/^ss-(\d+)$/))return sentStory(+m[1]);
  if(m=h.match(/^conn-(\d+)$/))return connLesson(+m[1]);
  if(m=h.match(/^cq-(\d+)$/))return connQuiz(+m[1]);
