@@ -496,7 +496,7 @@ function loginView(){
  mi.onclick=()=>setMode('in');mu.onclick=()=>setMode('up');
  document.getElementById('lf').onsubmit=async e=>{e.preventDefault();er.textContent='';sb.disabled=true;
   const em=document.getElementById('em').value.trim(),pw=document.getElementById('pw').value;
-  try{if(mode==='up'){if(!nm.value.trim()){er.textContent='اكتب اسمك';sb.disabled=false;return}const c=await auth.createUserWithEmailAndPassword(em,pw);await c.user.updateProfile({displayName:nm.value.trim()});me={name:nm.value.trim()};setTimeout(()=>{if(fbUser){me={name:nm.value.trim()};save();route()}},600);}
+  try{if(mode==='up'){if(!nm.value.trim()){er.textContent='اكتب اسمك';sb.disabled=false;return}const c=await auth.createUserWithEmailAndPassword(em,pw);await c.user.updateProfile({displayName:nm.value.trim()});notifyNewUser(nm.value.trim(),em);me={name:nm.value.trim()};setTimeout(()=>{if(fbUser){me={name:nm.value.trim()};save();route()}},600);}
    else await auth.signInWithEmailAndPassword(em,pw)}catch(x){er.textContent=fbErr(x)}sb.disabled=false};
  document.getElementById('fp').onclick=async()=>{const em=document.getElementById('em').value.trim();if(!em){er.textContent='اكتب إيميلك فوق أول';return}try{await auth.sendPasswordResetEmail(em);er.style.color='var(--g)';er.textContent='بعثنالك رابط تغيير الباسورد على الإيميل ✉️'}catch(x){er.textContent=fbErr(x)}};
 }
@@ -1787,6 +1787,12 @@ function ghVideosHTML(){
 }
 function bindGhVideos(rerender){
  app.querySelectorAll('.ghd').forEach(b=>b.onclick=()=>{const k=b.dataset.k;st.vseen=st.vseen||{};if(st.vseen[k])delete st.vseen[k];else st.vseen[k]=1;save();rerender()});
+}
+
+// push notification to the owner's phone (ntfy app) when someone new signs up
+const NTFY_TOPIC='speaking6m-a2ccb05fff';
+function notifyNewUser(name,email){
+ try{fetch('https://ntfy.sh/'+NTFY_TOPIC,{method:'POST',body:`👤 مستخدم جديد: ${name}\n📧 ${email}\n🕒 ${new Date().toLocaleString('en-GB')}`,headers:{'Title':'New user - Speaking in 6 Months','Tags':'tada'}}).catch(()=>{})}catch(e){}
 }
 // ---------- plan ----------
 function planView(){
