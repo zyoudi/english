@@ -554,13 +554,13 @@ function home(){
   <button class="go" id="go">${due?'ابدأ بالمراجعة':qd?'كمّل اليوم '+ar(cd+1>DAYS?cd:cd):'ابدأ اليوم '+ar(cd)} ←</button>
  </div></div></header>
  <section class="band"><div class="wrap">
- ${sx&&sx.mode==='test'?`<button class="xban" data-h="sq-${sx.n}"><i>📝</i><span><b>اختبار درس الجمل ينتظرك</b><small>درس ${ar(sx.n+1)} · سوّه هسه</small></span><em>‹</em></button>`:sx&&sx.mode==='review'?`<button class="xban" data-h="sr-${sx.n-1}"><i>⚡</i><span><b>مراجعة سريعة لجمل أمس</b><small>دقيقتين · بعدها ينفتح الدرس ${ar(sx.n+1)}</small></span><em>‹</em></button>`:''}
+ ${sx&&sx.mode==='review'?`<button class="xban" data-h="sr-${sx.n-1}"><i>⚡</i><span><b>مراجعة سريعة لجمل أمس (اختياري)</b><small>دقيقتين · بعدها الدرس ${ar(sx.n+1)}</small></span><em>‹</em></button>`:''}
  ${!st.placed&&!st.placeSkip?`<div class="xban" style="position:relative"><i>🎯</i><span data-h="place" style="cursor:pointer"><b>تريد تعرف من وين تبدي؟</b><small>اختبار تحديد مستوى اختياري (٥ دقايق)</small></span><button id="pbx" aria-label="إخفاء" style="background:none;color:#3a2a00;min-width:36px;padding:0">✕</button></div>`:''}
  ${progStrip()}
  <div class="xstats"><div><b>${ar(learned)}</b><small>كلمة درستها</small></div><div><b>${ar(mastered())}</b><small>ثابتة بالذاكرة</small></div><div><b>${ar(avg())}%</b><small>معدل الاختبارات</small></div></div>
  <h2 class="xh">تعلّم</h2>
  <div class="xtiles">
-  ${tile(sx?slGo(sx):'sent','💬','٤٠٠٠ جملة للحچي',ar(Object.keys(st.sent||{}).length)+' / '+ar(SL.length)+' درس')}
+  ${tile(sx?'sl-'+sx.n:'sent','💬','٤٠٠٠ جملة للحچي',ar(SL.filter((l,i)=>slDone(i)).length)+' / '+ar(SL.length)+' درس')}
   ${tile('grammar','📘','القواعد',ar(Object.keys(st.gram).length)+' / '+ar(G.length))}
   ${tile('conn','🔗','ربط الجمل',ar(Object.keys(st.conn||{}).length)+' / '+ar(CONN_DATA.length))}
   ${tile('chat','🤖','محادثة مع زيد','مدرّس ذكي')}
@@ -1129,49 +1129,51 @@ function migrateSL(){
 const slSeen=()=>st.sentSeen||(st.sentSeen={});
 // flow: lesson → test right after it → next day: quick review of yesterday's lesson → new lesson
 const slRev=()=>st.slRev||(st.slRev={});
-const slOpen=n=>{if(n===0)return true;const r=st.sent||{};if(r[n-1]==null)return false;const d=slSeen()[n-1];return slSeen()[n]!=null||d==null||d<today()};
-const slTestReady=n=>slSeen()[n]!=null||(st.sent||{})[n]!=null;
-const slNeedRev=n=>n>0&&slSeen()[n]==null&&(st.sent||{})[n-1]!=null&&!slRev()[n-1];
-const slNext=()=>{const r=st.sent||{};const n=SL.findIndex((l,i)=>r[i]==null);if(n<0)return null;const d=slSeen()[n];
- if(d!=null)return{n,mode:'test'};if(!slOpen(n))return{n,mode:'wait'};if(slNeedRev(n))return{n,mode:'review'};return{n,mode:'learn'}};
+// test after a lesson and quick review before the next one are both OPTIONAL
+const slDone=n=>slSeen()[n]!=null||(st.sent||{})[n]!=null;
+const slOpen=n=>n===0||slDone(n)||slDone(n-1);
+const slTestReady=n=>true;
+const slNeedRev=n=>n>0&&!slDone(n)&&slDone(n-1)&&!slRev()[n-1]&&(st.sent||{})[n-1]==null&&slSeen()[n-1]<today();
+const slNext=()=>{const n=SL.findIndex((l,i)=>!slDone(i));if(n<0)return null;return{n,mode:slNeedRev(n)?'review':'learn'}};
 const slGo=x=>x.mode==='test'?'sq-'+x.n:x.mode==='review'?'sr-'+(x.n-1):x.mode==='wait'?'sl-'+(x.n-1):'sl-'+x.n;
 const slTopics=l=>[...new Set(l.idx.map(i=>SENT_DATA.s[i][2]))].map(t=>SENT_DATA.t[t]);
 function sentList(){
  const r=st.sent||{};const done=Object.keys(r).length;
  let h='',pl='';
  SL.forEach((l,n)=>{const kk=l.p+l.lv;if(kk!==pl){h+=`${pl?'</div>':''}${l.p===2&&(!pl||pl[0]!=='2')?'<h2 style="margin-top:26px">🗣️ الجزء الثاني: حچي يومي</h2>':''}${l.p===1&&!pl?'<h2 style="margin-top:10px">📘 الجزء الأول</h2>':''}<h3 style="margin:14px 0 8px">مستوى ${l.lv}</h3><div class="hub">`;pl=kk}
-  const tp=slTopics(l),op=slOpen(n);h+=`<button data-n="${n}" class="h${n%6+1}" ${op?'':'style="opacity:.45"'}><b>${op?'':'🔒 '}${ar(n+1)}. ${tp.map(t=>t[0]).join(' ')} ${esc(tp[0][1])}</b><span>${r[n]!=null?'✅ '+ar(r[n])+'%':slSeen()[n]!=null?'📝 اختباره ينتظرك':ar(l.idx.length)+' جمل'}</span></button>`});
+  const tp=slTopics(l),op=slOpen(n);h+=`<button data-n="${n}" class="h${n%6+1}" ${op?'':'style="opacity:.45"'}><b>${op?'':'🔒 '}${ar(n+1)}. ${tp.map(t=>t[0]).join(' ')} ${esc(tp[0][1])}</b><span>${r[n]!=null?'✅ '+ar(r[n])+'%':slSeen()[n]!=null?'📖 درسته · الاختبار اختياري':ar(l.idx.length)+' جمل'}</span></button>`});
  const nx=slNext(),nxt=nx?nx.n:-1;
  app.innerHTML=top('💬 ٤٠٠٠ جملة للحچي')+`<section class="band"><div class="wrap">
  <p class="sub" style="opacity:1">جمل جاهزة تحتاجها كل يوم: بالشغل والسفر والمطعم والكراج والتلفون… مرتبة من الأسهل للأصعب، وكل درس <b>٢٠ جملة</b>.</p>
- <div class="fb small">📅 الطريقة: ١) تدرس ٢٠ جملة. ٢) <b>اختبار الدرس على طول</b> (تشوف العربي وتجاوب بالإنجليزي). ٣) <b>باچر</b> أول شي <b>مراجعة سريعة</b> لدرس أمس (دقيقتين)، وبعدها ينفتحلك الدرس الجديد. هيچ الجملة ترجعلك بعد نومة وتثبت.</div>
- <div class="fb">خلصت ${ar(done)} من ${ar(SL.length)} درس. ${nxt>=0?'':'🎉 خلصتهن كلهن!'}</div>
- ${nx?`<div class="btns"><button class="p" id="nxt">${nx.mode==='test'?'📝 اختبار الدرس '+ar(nxt+1):nx.mode==='review'?'⚡ مراجعة سريعة للدرس '+ar(nxt)+' ثم الدرس '+ar(nxt+1):nx.mode==='wait'?'✅ خلصت درس اليوم · الدرس '+ar(nxt+1)+' باچر':'▶ ابدأ الدرس '+ar(nxt+1)}</button></div>`:''}
+ <div class="fb small">📅 الطريقة: تدرس ٢٠ جملة باليوم. بعد الدرس تگدر تسوي <b>اختبار</b>، وقبل الدرس الجديد <b>مراجعة سريعة</b> لدرس أمس. الاختبار والمراجعة <b>اختياري</b>، بس ينصح بيهن حتى الجمل تثبت.</div>
+ <div class="fb">خلصت ${ar(SL.filter((l,i)=>slDone(i)).length)} من ${ar(SL.length)} درس. ${nxt>=0?'':'🎉 خلصتهن كلهن!'}</div>
+ ${nx?`<div class="btns"><button class="p" id="nxt">${'▶ ابدأ الدرس '+ar(nxt+1)}</button></div>`:''}
  ${h}</div></div></section>`;
  bindBack();
  app.querySelectorAll('.hub button').forEach(b=>b.onclick=()=>location.hash='sl-'+b.dataset.n);
- const nb=document.getElementById('nxt');if(nb)nb.onclick=()=>location.hash=slGo(nx);
+ const nb=document.getElementById('nxt');if(nb)nb.onclick=()=>location.hash='sl-'+nx.n;
  scrollTo(0,0);
 }
 function slLocked(n){
- const r=slNext();app.innerHTML=top('🔒 الدرس '+ar(n+1))+`<section class="band"><div class="quiz qbox res"><div class="big">🔒</div><p>${(st.sent||{})[n-1]!=null?'هذا الدرس ينفتح <b>باچر</b> 🌙 (درس واحد باليوم، حتى الجمل تثبت بعد النوم).':'هذا الدرس ينفتح بعد ما تخلص اختبار الدرس '+ar(n)+'.'}</p>
+ const r=slNext();app.innerHTML=top('🔒 الدرس '+ar(n+1))+`<section class="band"><div class="quiz qbox res"><div class="big">🔒</div><p>هذا الدرس ينفتح بعد ما تدرس الدرس ${ar(n)}.</p>
  <div class="btns">${r?`<button class="p" id="go">${r.mode==='test'?'📝 سوّ الاختبار هسه':r.mode==='wait'?'🔁 راجع درس اليوم':r.mode==='review'?'⚡ المراجعة السريعة':'▶ الدرس '+ar(r.n+1)}</button>`:''}<button id="sa">كل الدروس</button></div></div></section>`;
- bindBack();document.getElementById('sa').onclick=()=>location.hash='sent';const g=document.getElementById('go');if(g)g.onclick=()=>location.hash=slGo(r);scrollTo(0,0);
+ bindBack();document.getElementById('sa').onclick=()=>location.hash='sent';const g=document.getElementById('go');if(g)g.onclick=()=>location.hash='sl-'+r.n;scrollTo(0,0);
 }
 function sentLesson(n){
  const l=SL[n];if(!l)return sentList();const S=SENT_DATA.s;
  if(!slOpen(n))return slLocked(n);
- if(slNeedRev(n))return location.hash='sr-'+(n-1);
+ const revOpt=slNeedRev(n);
  if(slSeen()[n]==null){slSeen()[n]=today();save()}
- const ready=true,tb=(st.sent||{})[n]!=null?'🔁 أعد اختبار الدرس ('+ar(st.sent[n])+'%)':'📝 خلصت؟ اختبار الدرس هسه';
+ const ready=true,tb=(st.sent||{})[n]!=null?'🔁 أعد اختبار الدرس ('+ar(st.sent[n])+'%)':'📝 اختبار الدرس (اختياري)';
  app.innerHTML=top('💬 الدرس '+ar(n+1)+' · '+l.lv,(ready?'<button class="q" id="sq">اختبار</button>':''))+`<section class="band"><div class="wrap">
+ ${revOpt?`<button class="xban" id="rvo" style="margin-bottom:12px"><i>⚡</i><span><b>مراجعة سريعة لدرس ${ar(n)}؟ (اختياري)</b><small>دقيقتين قبل ما تبدي</small></span><em>‹</em></button>`:''}
  <div class="btns" style="margin-top:0"><button id="pa">🔊 اسمع الجمل كلها</button><button id="hid">أخفِ المعنى</button></div>
  <div class="cards" id="cards">${l.idx.map((i,k)=>{const x=S[i],t=SENT_DATA.t[x[2]];return `<div class="card c${k%4}"><div class="small" style="opacity:.75">${t[0]} ${esc(t[1])}</div>
  <div class="sen" style="border:0"><button class="spk" data-t="${esc(x[0])}">▶</button><span dir="ltr" style="font-size:19px;font-weight:700">${esc(x[0])}</span></div>
  <div class="ar">${esc(x[1])}</div>
  <div class="btns" style="margin:6px 0 0"><button class="spk sl" data-t="${esc(x[0])}">🐢 ببطء</button>${dict?`<button class="spk mic" data-t="${esc(x[0])}">🎤 انطقها</button>`:''}</div><div class="pr small" hidden></div></div>`}).join('')}</div>
- <p class="small">نصيحة: اسمع كل جملة، وكررها بصوت عالي ٣ مرات، وجرّب تگولها قبل ما تشوف المعنى. من تخلص، سوّ الاختبار على طول: يطلعلك العربي وإنت تجاوب بالإنجليزي. وباچر مراجعة سريعة قبل الدرس الجديد.</p>
- <div class="btns"><button class="p" id="sst">📖 قصة الدرس</button><button class="p" id="sq2" ${ready?'':'disabled style="opacity:.6"'}>${tb}</button>${SL[n+1]&&slOpen(n+1)?'<button id="sn">الدرس التالي ←</button>':''}<button id="sa">كل الدروس</button></div>
+ <p class="small">نصيحة: اسمع كل جملة، وكررها بصوت عالي ٣ مرات، وجرّب تگولها قبل ما تشوف المعنى. إذا تحب، سوّ اختبار الدرس (اختياري): يطلعلك العربي وإنت تجاوب بالإنجليزي.</p>
+ <div class="btns"><button class="p" id="sst">📖 قصة الدرس</button><button class="p" id="sq2" ${ready?'':'disabled style="opacity:.6"'}>${tb}</button>${SL[n+1]?'<button class="p" id="sn">الدرس التالي ←</button>':''}<button id="sa">كل الدروس</button></div>
  </div></section>`;
  bindBack();
  app.querySelectorAll('.spk:not(.mic):not(.sl)').forEach(b=>b.onclick=()=>say(b.dataset.t));
@@ -1183,6 +1185,7 @@ function sentLesson(n){
  document.getElementById('sa').onclick=()=>location.hash='sent';
  document.getElementById('sst').onclick=()=>location.hash='ss-'+n;
  const sn=document.getElementById('sn');if(sn)sn.onclick=()=>location.hash='sl-'+(n+1);
+ const rvo=document.getElementById('rvo');if(rvo)rvo.onclick=()=>location.hash='sr-'+(n-1);
  scrollTo(0,0);
 }
 
@@ -1200,7 +1203,7 @@ function sentReview(n){
   app.innerHTML=top('⚡ مراجعة الدرس '+ar(n+1))+`<section class="band"><div class="quiz qbox">
   <div class="small" style="text-align:center">${ar(p+1)} / ${ar(tot)}${p>=q.length?' · مرة ثانية':''}</div>
   <div style="height:6px;border-radius:9px;background:var(--line);margin:8px 0 16px"><div style="height:100%;width:${p/tot*100}%;background:var(--co);border-radius:9px"></div></div>
-  <div class="qk">گولها بالإنجليزي بصوت عالي، وبعدين اكشف</div>
+  <div class="qk">گولها بالإنجليزي بصوت عالي، وبعدين اكشف · <a href="#sl-${n+1}" style="color:var(--co)">تخطّى المراجعة ←</a></div>
   <div class="qt">${esc(x[1])}</div>
   <div id="ans" hidden style="text-align:center;margin:14px 0"><div dir="ltr" style="font-size:20px;font-weight:800">${esc(x[0])}</div></div>
   <div class="btns" id="b1"><button class="p" id="sh">👀 اكشف</button></div>
@@ -1239,8 +1242,8 @@ function sentQuiz(n){
    if(pct>=80)setTimeout(()=>celebrate('خلصت اختبار الجمل '+ar(n+1),pct),250);
    app.innerHTML=top('💬 اختبار الدرس '+ar(n+1))+`<section class="band"><div class="quiz qbox res"><div class="big">${ar(pct)}%</div><p>${ar(score)} من ${ar(items.length)} صحيحة.</p>
    ${miss.length?`<h2>راجع هذي الجمل</h2><ul>${miss.map(i=>`<li><div dir="ltr"><b>${esc(S[i][0])}</b></div>${esc(S[i][1])}</li>`).join('')}</ul>`:''}
-   <p class="small">${SL[n+1]?(slOpen(n+1)?'الدرس '+ar(n+2)+' مفتوح 🔓':'🌙 الدرس '+ar(n+2)+' ينفتح باچر، وقبله مراجعة سريعة لهذا الدرس (دقيقتين).'):''}</p>
-   <div class="btns">${SL[n+1]&&slOpen(n+1)?'<button class="p" id="nx2">الدرس الجديد ←</button>':''}<button class="p" id="hm">🏠 الرئيسية</button><button id="ra">أعد الاختبار</button><button id="bl">ارجع للدرس</button></div></div></section>`;
+   
+   <div class="btns">${SL[n+1]?'<button class="p" id="nx2">الدرس الجديد ←</button>':''}<button class="p" id="hm">🏠 الرئيسية</button><button id="ra">أعد الاختبار</button><button id="bl">ارجع للدرس</button></div></div></section>`;
    bindBack();document.getElementById('ra').onclick=()=>sentQuiz(n);document.getElementById('bl').onclick=()=>location.hash='sl-'+n;
    const nx2=document.getElementById('nx2');if(nx2)nx2.onclick=()=>location.hash='sl-'+(n+1);document.getElementById('hm').onclick=()=>location.hash='';scrollTo(0,0);return}
   const it=items[p],x=S[it.i],ws=words(x[0]);let body=`<div class="qt">${esc(x[1])}</div>`;
@@ -1594,7 +1597,7 @@ function progItems(){
  const L=[
   ['words','📒','كلمات اليوم',done,DAYS,'day-'+curDay(),'يوم'],
   ['srs','🔁','المراجعة المتباعدة',null,null,'srs',due?ar(due)+' كلمة مستحقة':'ماكو مستحق'],
-  ['sent','💬','الجمل',n(st.sent),SL.length,'sent','درس'],
+  ['sent','💬','الجمل',SL.filter((l,i)=>slDone(i)).length,SL.length,'sent','درس'],
   ['gram','📘','القواعد',n(st.gram),G.length,'grammar','درس'],
   ['conn','🔗','ربط الجمل',n(st.conn),CONN_DATA.length,'conn','درس'],
   ['listen','🎧','الاستماع والإملاء',null,null,'listen',''],
@@ -1673,7 +1676,7 @@ function planView(){
  app.innerHTML=top('🗺️ خطة ٦ أشهر')+`<section class="band"><div class="quiz"><div class="qbox">
  <h2>الروتين اليومي (حوالي ساعة)</h2>
  <ol style="line-height:2"><li>🔁 <b>المراجعة المتباعدة</b> أولاً (١٠ د)، وهي أهم شي حتى ما تنسى.</li><li>📒 <b>كلمات اليوم</b>: اسمع كل جملة، وأعدها بصوتك 🎤، وبعدين سوّ الاختبار (٢٥ د).</li><li>✍️ <b>اكتب ٣ جمل</b> عن حياتك بكلمات اليوم (٥ د).</li><li>🎧 <b>إملاء</b>: ٥ جمل (٥ د).</li><li>🎬 <b>استماع حقيقي</b>: بودكاست أو مسلسل بترجمة إنجليزية (١٥ د).</li></ol>
- <h2>كل أسبوع</h2><ul style="line-height:2"><li>✍️ <b>قصة الأسبوع</b>: اكتب قصة بكلماتك وروابط الجمل، وزيد يصححها.</li><li>🔗 درس من <b>ربط الجمل</b>.</li><li>💬 كل يوم: مراجعة سريعة لجمل أمس، وبعدها ٢٠ جملة جديدة واختبارها من <b>٤٠٠٠ جملة للحچي</b>.</li><li>📘 درس قواعد واحد.</li><li>💬 محادثتين أو ثلاث${ai?' مع زيد هنا،':''} أو مع شخص حقيقي.</li></ul>
+ <h2>كل أسبوع</h2><ul style="line-height:2"><li>✍️ <b>قصة الأسبوع</b>: اكتب قصة بكلماتك وروابط الجمل، وزيد يصححها.</li><li>🔗 درس من <b>ربط الجمل</b>.</li><li>💬 كل يوم: ٢٠ جملة جديدة (الاختبار والمراجعة اختياري) من <b>٤٠٠٠ جملة للحچي</b>.</li><li>📘 درس قواعد واحد.</li><li>💬 محادثتين أو ثلاث${ai?' مع زيد هنا،':''} أو مع شخص حقيقي.</li></ul>
  <h2>شلون ما تنسى الكلمة أبداً</h2><ul style="line-height:2"><li>ارجعلها بفترات تكبر: باچر، وبعد ٣ أيام، وأسبوع، وأسبوعين، وشهر. المراجعة هنا تسوي هذا لك تلقائياً.</li><li>احچيها بصوت عالي بجملة، لأن الدماغ يحفظ الشي اللي تطلعه أكثر من اللي يقراه بس.</li><li>اربطها بحياتك: اكتب جملة عنك أنت، عن شغلك بالكراج أو عن الطيران.</li><li>استعملها بنفس اليوم بمحادثة أو رسالة.</li><li>نام زين، لأن الحفظ يتثبت وقت النوم.</li></ul>
  <h2>شنو توقعاتك</h2><p>إذا التزمت ساعة يومياً لمدة ٦ أشهر: تخلص ٤٩٥٣ كلمة من Oxford 5000، وتحچي براحة بالمواقف اليومية والشغل (B2). مستوى C1 يحتاج تقريباً ٨٠٠–١٠٠٠ ساعة تعرّض للغة، فإذا تريده بـ٦ أشهر تحتاج ٣–٤ ساعات يومياً: ساعة هنا، والباقي استماع وقراءة ومحادثة حقيقية.</p>
  <h2>مصادر استماع مجانية</h2><ul style="line-height:2"><li><a href="https://www.bbc.co.uk/learningenglish" style="color:var(--b)">BBC Learning English</a></li><li><a href="https://www.youtube.com/@EnglishwithLucy" style="color:var(--b)">English with Lucy</a></li><li><a href="https://www.voanews.com/learningenglish" style="color:var(--b)">VOA Learning English</a> (أخبار ببطء)</li></ul>
