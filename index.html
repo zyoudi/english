@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#12a6a6">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>٣٠ كلمة يومياً</title>
+<title>Speaking in 6 Months</title>
+<meta name="apple-mobile-web-app-title" content="Speaking in 6 Months">
+<meta name="application-name" content="Speaking in 6 Months">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -464,13 +466,13 @@ const FB={apiKey:"AIzaSyBk-kQax_YsIkpuf5UxNvkwzGlPGaqLvTs",authDomain:"english6m
 let auth=null,fdb=null,fbUser=null,saveT=null;
 function save(){if(!fbUser)return;LS.set('v30cache_'+fbUser.uid,st);clearTimeout(saveT);saveT=setTimeout(()=>{fdb.collection('users').doc(fbUser.uid).set({name:me.name,st:JSON.parse(JSON.stringify(st)),updated:Date.now()}).catch(()=>{})},1200)}
 function transferView(){home()}
-function logout(){location.hash='';auth.signOut()}
+function logout(){location.hash='';auth.signOut().then(()=>location.reload())}
 const fbErr=e=>({'auth/invalid-email':'الإيميل مو صحيح','auth/missing-password':'اكتب الباسورد','auth/weak-password':'الباسورد لازم ٦ أحرف أو أكثر','auth/email-already-in-use':'هذا الإيميل مسجل، اختار «دخول»','auth/invalid-credential':'الإيميل أو الباسورد غلط','auth/wrong-password':'الباسورد غلط','auth/user-not-found':'ما أكو حساب بهذا الإيميل','auth/too-many-requests':'محاولات كثيرة، انتظر شوية','auth/network-request-failed':'ماكو إنترنت'}[e&&e.code]||'صار خطأ، حاول مرة ثانية');
 function loginView(){
  let mode='in';
  app.innerHTML=`<div class="login"><div class="lbox">
  <div class="deck"><div class="c"></div><div class="c"></div><div class="c"><div class="w">vocabulary</div><div class="m">مفردات</div></div></div>
- <h1>٣٠ كلمة يومياً</h1><p class="sub">ادخل بحسابك، وتقدّمك ينحفظ ويطلع على أي جهاز.</p>
+ <h1 dir="ltr" style="font-size:34px;letter-spacing:-.5px;margin-bottom:0;line-height:1.15">Speaking in 6 Months</h1><p style="margin:2px 0 8px;font-weight:600;opacity:.8">تعلّم الإنجليزي خطوة بخطوة</p><p class="sub">ادخل بحسابك، وتقدّمك ينحفظ ويطلع على أي جهاز.</p>
  <div class="plist" style="grid-template-columns:1fr 1fr"><button id="mi" class="cloud">دخول</button><button id="mu">حساب جديد</button></div>
  <form id="lf"><input id="nm" placeholder="اسمك" maxlength="30" hidden><input id="em" type="email" placeholder="الإيميل" autocomplete="email" dir="ltr"><input id="pw" type="password" placeholder="الباسورد (٦ أحرف أو أكثر)" autocomplete="current-password" dir="ltr">
  <div class="err" id="er"></div><button class="go" id="sb">دخول</button></form>
@@ -535,7 +537,7 @@ function home(){
  const tile=(h,ic,t1,t2)=>`<button class="xt" data-h="${h}"><i>${ic}</i><b>${t1}</b>${t2?`<small>${t2}</small>`:''}</button>`;
  const row=(h,ic,t1,t2)=>`<button class="xr" data-h="${h}"><i>${ic}</i><b>${t1}</b><small>${t2||''}</small><em>‹</em></button>`;
  app.innerHTML=`<header class="hero hx"><div class="wrap">
- <div class="xtop"><div><small>أهلاً</small><b>${esc(me.name)}</b></div><span class="lvl">${level()}</span><button id="st" aria-label="الإعدادات">⚙️</button></div>
+ <div class="xtop"><div><small><b dir="ltr" style="font-size:13px;letter-spacing:.3px">Speaking in 6 Months</b> · أهلاً</small><b>${esc(me.name)}</b></div><span class="lvl">${level()}</span><button id="st" aria-label="الإعدادات">⚙️</button></div>
  <label class="xsel"><span>القسم</span><select id="trs">${Object.keys(TRK).map(k=>`<option value="${k}" ${t===k?'selected':''}>${TRK[k][0]}  ${TRK[k][1]}</option>`).join('')}</select></label>
  <div class="xtoday">
   <div class="xth"><div><small>${TRK[t][0]} ${TRK[t][1]}</small><h1>اليوم ${ar(cd)} <span class="lt">${dl}</span></h1></div><div class="xpct"><b>${ar(done)}</b><small>من ${ar(DAYS)} يوم</small></div></div>
@@ -692,7 +694,7 @@ async function storyView(d){
  document.getElementById('gen').onclick=async()=>{
   const rv=reviewWordsFor(d),lv=level();
   box.innerHTML='<div class="load">جاري كتابة القصة…</div><div class="story" dir="ltr" id="live"></div>';
-  const prompt=`${TRK[trk()][3]}Write a short, interesting story (${Math.min(380,180+Math.floor(d/15)*15)} words) in English at CEFR level ${lv}, a little more challenging each lesson for an Iraqi Arabic speaker learning English.
+  const prompt=`${TRK[trk()][3]}The main character is named ${(me&&me.name||'Ali').split(' ')[0]}. Write a short, interesting story (${Math.min(380,180+Math.floor(d/15)*15)} words) in English at CEFR level ${lv}, a little more challenging each lesson for an Iraqi Arabic speaker learning English.
 You MUST use ALL of these ${ws.length} new words at least once: ${ws.map(x=>x.w).join(', ')}.
 Also use these review words from earlier lessons: ${rv.map(x=>x.w).join(', ')}.
 Put square brackets around every one of those words each time you use it, like [word].
@@ -1502,13 +1504,25 @@ async function sentStory(n){
  const words=Math.min(320,90+Math.floor(n/8)*20),lv=l.lv;
  box.innerHTML='<div class="load">زيد دا يكتب قصة الدرس…</div><div class="story" dir="ltr" id="live"></div>';
  try{
-  const r=await ai(`Write a short, natural, interesting story or dialogue in English (about ${words} words) at CEFR level ${lv} for an Arabic-speaking adult learner.
+  const r=await ai(`Write a short, natural, interesting story or dialogue in English (about ${words} words). The main character is the learner, named ${(me&&me.name||'Ali').split(' ')[0]} at CEFR level ${lv} for an Arabic-speaking adult learner.
 It must naturally include these sentences or very close versions of them:
 ${sens.map(s=>'- '+s).join('\n')}
 Put square brackets around each of those included sentences, like [I'm on my way.].
 Make it a little more challenging than plain ${lv}, with varied vocabulary. English only. No title, no translation, no markdown.`,{onText:({text})=>{const lv2=document.getElementById('live');if(lv2)lv2.textContent=text.replace(/[\[\]]/g,'')}});
   const en=r.text.trim();LS.set(key,en);show(en);
  }catch(e){fallback()}
+}
+
+// ---------- personalise example names with the user's own name ----------
+function personalize(name){
+ const first=String(name||'').trim().split(/\s+/)[0]||'';
+ if(!/^[\p{L}'-]{2,20}$/u.test(first))return;
+ const nm=/^[a-z]/.test(first)?first[0].toUpperCase()+first.slice(1):first;
+ const en=/\b(Ali|Ahmed|Zyoudi)\b/g,arR=/(?<![؀-ۿ])(علي|أحمد|زيودي)(?![؀-ۿ])/g;
+ const fix=v=>v.replace(en,nm).replace(arR,nm);
+ const walk=o=>{if(!o||typeof o!=='object')return;for(const k in o){const v=o[k];if(typeof v==='string'){if(v.length<600&&/Ali|Ahmed|Zyoudi|علي|أحمد|زيودي/.test(v))o[k]=fix(v)}else if(v&&typeof v==='object')walk(v)}};
+ try{[BASE,BW,TW,SENT_DATA,CONN_DATA,PLACE_Q,BIZ_DATA,typeof G!=='undefined'?G:null,st&&st.custom].forEach(walk)}catch(e){}
+ if(typeof BIZW!=='undefined'&&typeof BIZ==='function'){try{BIZW=BIZ()}catch(e){}}
 }
 // ---------- plan ----------
 function planView(){
@@ -1569,7 +1583,7 @@ Promise.all([WORDS_DATA,GRAMMAR_DATA,Promise.race([initAI(),new Promise(r=>setTi
   app.innerHTML='<div class="load">جاري تحميل تقدّمك…</div>';
   let data=null;try{const r=await fdb.collection('users').doc(u.uid).get();if(r.exists)data=r.data()}catch(e){}
   st=Object.assign(blank(),(data&&data.st)||LS.get('v30cache_'+u.uid,{}));st.set=Object.assign(blank().set,st.set||{});st.custom=st.custom||[];
-  me={name:(data&&data.name)||u.displayName||(me&&me.name)||u.email.split('@')[0]};applySettings();
+  me={name:(data&&data.name)||u.displayName||(me&&me.name)||u.email.split('@')[0]};applySettings();personalize(me.name);
   Object.keys(st.done).forEach(dd=>day(+dd).forEach(x=>{if(!st.srs[x.w])st.srs[x.w]=[1,today()+1]}));
   if(!data)save();
   if(!started){started=true;addEventListener('hashchange',route)}
