@@ -263,6 +263,13 @@ body[data-lv=C2] .hero h1{color:#ffd84a}
 /* stop iPhone auto-zoom when tapping a box, and no sideways spill */
 input,select,textarea{font-size:16px!important}
 html,body{overflow-x:hidden;max-width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+.days button.seen{background:#9fd8c4;border-color:#9fd8c4;color:#0f3b3a}
+.days button.seen small{color:#0f3b3a}
+.days button.skp{background:#cfd8dc;border-color:#cfd8dc;color:#455a64}
+.days button.skp small{color:#455a64}
+.days button.cur small{color:#fff}
+i.lg{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px}
 </style>
 </head>
 <body>
@@ -526,8 +533,11 @@ function startPron(btn,target,out){
 const day=d=>W.slice((d-1)*PER,d*PER);
 const rx=w=>new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
 const hl=(s,w)=>{const m=s.match(rx(w));if(!m)return esc(s);const i=m.index;return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+w.length))+'</mark>'+esc(s.slice(i+w.length))};
-const curDay=()=>{for(let d=1;d<=DAYS;d++)if(st.done[d]==null)return d;return DAYS};
-function level(){const n=Object.keys(st.done).length*PER;return (W[Math.min(n,W.length-1)]||{}).l||'A1'}
+const dSeen=()=>st.dseen||(st.dseen={});
+const dayDone=d=>st.done[d]!=null||dSeen()[d]!=null;
+const nDone=()=>{let n=0;for(let d=1;d<=DAYS;d++)if(dayDone(d))n++;return n};
+const curDay=()=>{for(let d=1;d<=DAYS;d++)if(!dayDone(d))return d;return DAYS};
+function level(){const n=nDone()*PER;return (W[Math.min(n,W.length-1)]||{}).l||'A1'}
 function avg(){const v=Object.entries(st.done).filter(([d])=>!st.skip[d]).map(x=>x[1]);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):0}
 function srsUp(w,ok){const s=st.srs[w]||[0,0],b=ok?Math.min(s[0]+1,6):0;st.srs[w]=[b,today()+INT[b]]}
 const ALL=()=>{const s=new Set(),o=[];for(const x of BASE.concat(BW,Object.values(TW).flat(),st.custom||[],BIZW.flat())){const k=x.w.toLowerCase();if(!s.has(k)){s.add(k);o.push(x)}}return o};
@@ -538,7 +548,7 @@ const bindBack=()=>{const b=document.getElementById('bk');if(b)b.onclick=()=>{lo
 // ---------- views ----------
 function home(){
  if(!st.welc&&!st.placed&&!st.placeSkip)return welcomeView();
- const done=Object.keys(st.done).length,cd=curDay(),learned=Math.min(done*PER,W.length),wrongN=Object.keys(st.wrong).length,due=dueList().length;
+ const done=nDone(),cd=curDay(),learned=Math.min(done*PER,W.length),wrongN=Object.keys(st.wrong).length,due=dueList().length;
  const t=trk(),dl=(day(cd)[0]||{}).l||'',qd=st.done[cd]!=null,sd=!!LS.get('v30story'+sfx()+cd,null);
  const sx=slNext();
  const step=(ok,ic,t1,t2,h)=>`<button class="xs ${ok?'ok':''}" data-h="${h}"><i>${ok?'✓':ic}</i><span><b>${t1}</b><small>${t2}</small></span></button>`;
@@ -581,7 +591,8 @@ function home(){
   ${row('prog','📊','تقدّمي بكل قسم','')}
   ${row('fav','⭐','المفضلة',ar(Object.keys(st.fav).length)+' كلمة')}
   ${row('mine','➕','كلماتي الخاصة',ar((st.custom||[]).length)+' كلمة')}
-  ${row('place','🎯','اختبار تحديد المستوى',st.placed?'نتيجتك '+st.placed.lv:'ما سويته بعد')}
+  ${row('place','🎯','اختبار تحديد المستوى',st.placed&&!st.placed.self?'نتيجتك '+st.placed.lv:'ما سويته بعد')}
+  ${row('lvpick','🎚️','اختار مستواك بنفسك',st.placed?'هسه '+st.placed.lv:'')}
   ${row('plan','🗺️','خطة ٦ أشهر','الروتين اليومي')}
   ${row('settings','⚙️','الإعدادات','الحساب، الصوت، الشكل')}
  </div>
@@ -597,14 +608,23 @@ function home(){
  scrollTo(0,0);
 }
 function daysView(){
- const cd=curDay();
- app.innerHTML=top('📅 كل الأيام')+`<section class="band"><div class="wrap"><div class="days">${Array.from({length:DAYS},(_,i)=>{const d=i+1,s=st.done[d];const lv=(day(d)[0]||{}).l,pv=d>1?(day(d-1)[0]||{}).l:'';return `${lv!==pv?`<div class="lvh">مستوى ${lv}</div>`:''}<button data-d="${d}" class="${s!=null?'done':''} ${s!=null&&s<70?'lo':''} ${d===cd?'cur':''}">${ar(d)}<small>${s!=null?ar(s)+'%':''}</small></button>`}).join('')}</div></div></section>`;
- bindBack();app.querySelectorAll('.days button').forEach(b=>b.onclick=()=>location.hash='day-'+b.dataset.d);scrollTo(0,0);
+ const cd=curDay(),nd=nDone(),sk=Object.keys(st.skip||{}).filter(d=>dayDone(+d)).length,lvc=(day(cd)[0]||{}).l||'';
+ app.innerHTML=top('📅 كل الأيام')+`<section class="band"><div class="wrap">
+ <div class="qbox" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:40px">📍</div><div><b style="font-size:19px">إنت هسه باليوم ${ar(cd)} · مستوى ${lvc}</b><div class="small">خلصت ${ar(nd-sk)} يوم${sk?` · تخطيت ${ar(sk)}`:''} · باقي ${ar(DAYS-nd)} من ${ar(DAYS)}</div></div></div>
+ <div style="height:10px;border-radius:9px;background:var(--line);margin:12px 0 10px;overflow:hidden"><div style="height:100%;width:${Math.max(2,nd/DAYS*100)}%;background:var(--g);border-radius:9px"></div></div>
+ <div class="small" style="display:flex;gap:12px;flex-wrap:wrap"><span><i class="lg" style="background:var(--g)"></i> خلصته</span><span><i class="lg" style="background:var(--y)"></i> اختبار ضعيف</span><span><i class="lg" style="background:#9fd8c4"></i> درسته بدون اختبار</span><span><i class="lg" style="background:#cfd8dc"></i> تخطيته</span><span><i class="lg" style="background:var(--co)"></i> إنت هنا</span></div>
+ <div class="btns"><button class="p" id="gocur">▶ كمّل اليوم ${ar(cd)}</button></div></div>
+ <div class="days">${Array.from({length:DAYS},(_,i)=>{const d=i+1,s=st.done[d],sv=dSeen()[d]!=null,skp=(st.skip||{})[d]&&s!=null;const lv=(day(d)[0]||{}).l,pv=d>1?(day(d-1)[0]||{}).l:'';
+  const cls=d===cd?'cur':skp?'skp':s!=null?('done'+(s<70?' lo':'')):sv?'seen':'';
+  return `${lv!==pv?`<div class="lvh">مستوى ${lv}</div>`:''}<button data-d="${d}" class="${cls}">${d===cd?'📍':''}${ar(d)}<small>${d===cd?'إنت هنا':skp?'تخطيت':s!=null?ar(s)+'%':sv?'✓':''}</small></button>`}).join('')}</div></div></section>`;
+ bindBack();app.querySelectorAll('.days button').forEach(b=>b.onclick=()=>location.hash='day-'+b.dataset.d);
+ document.getElementById('gocur').onclick=()=>location.hash='day-'+cd;
+ const c=app.querySelector('.days button.cur');if(c&&cd>12)setTimeout(()=>c.scrollIntoView({block:'center'}),50);else scrollTo(0,0);
 }
 function relChips(list,label){const l=list.filter(x=>BY[x.toLowerCase()]);return l.length?`<div class="rel ${label.includes('بالشكل')?'f':'m'}"><span>${label}:</span>${l.map(x=>`<button class="rw" data-w="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
 function dayView(d){
  const ws=day(d);
- app.innerHTML=top('اليوم '+ar(d)+' <span class="lt">'+((ws[0]||{}).l||'')+'</span>','<button class="q" id="qz">الاختبار</button>')+`
+ app.innerHTML=top('اليوم '+ar(d)+' / '+ar(DAYS)+' <span class="lt">'+((ws[0]||{}).l||'')+'</span>'+(dayDone(d)?' ✅':''),'<button class="q" id="qz">الاختبار</button>')+`
  <section class="band"><div class="wrap">
  <div class="xtools"><button id="all">🔊 اسمع الكل</button><button id="hid">👁 أخفِ المعنى</button></div>
  <div class="cards" id="cards">${ws.map((x,i)=>`<div class="card xc">
@@ -807,7 +827,7 @@ const TRK={gen:['📚','الإنجليزي العام','',''],biz:['💼','ال�
 const trk=()=>TRK[st.track]?st.track:'gen';
 const trkW=t=>t==='gen'?BASE:t==='biz'?BW:(TW[t]||BASE);
 const sfx=()=>{const t=trk();return t==='gen'?'':t==='biz'?'b':t};
-function setTrack(t){const cur=st.track||'gen';if(cur===t)return;st['done_'+cur]=st.done;st['lv_'+cur]=st.lvSeen;st.track=t;st.done=st['done_'+t]||{};st.lvSeen=st['lv_'+t];applySettings();save()}
+function setTrack(t){const cur=st.track||'gen';if(cur===t)return;st['done_'+cur]=st.done;st['ds_'+cur]=st.dseen;st['lv_'+cur]=st.lvSeen;st.track=t;st.done=st['done_'+t]||{};st.dseen=st['ds_'+t]||{};st.lvSeen=st['lv_'+t];applySettings();save()}
 function checkLevelUp(){
  const cur=level();
  if(!st.lvSeen){st.lvSeen=cur;save();return false}
@@ -988,7 +1008,7 @@ function grammarLesson(n){
 }
 // ---------- listening dictation ----------
 function listenView(){
- const learned=W.slice(0,Math.max(PER,Object.keys(st.done).length*PER));
+ const learned=W.slice(0,Math.max(PER,nDone()*PER));
  let cur=null,n=0,ok=0;
  const next=()=>{const x=learned[Math.random()*learned.length|0];cur={x,s:x.s[Math.random()*x.s.length|0]};
   app.innerHTML=top('🎧 استماع وإملاء')+`<section class="band"><div class="quiz qbox">
@@ -1007,7 +1027,7 @@ let chatScn=null,chatScnKey=null;
 function chatView(scn,key){
  if(!ai)return home();
  if((key||null)!==chatScnKey){chatLog=[];chatScnKey=key||null}chatScn=scn||null;
- const known=W.slice(0,Math.max(300,Object.keys(st.done).length*PER)).slice(-60).map(x=>x.w).join(', ');
+ const known=W.slice(0,Math.max(300,nDone()*PER)).slice(-60).map(x=>x.w).join(', ');
 
  const sys=(chatScn?`ROLE-PLAY (business English): ${chatScn} Stay in your role, speak naturally at the student's level (${level()}), one or two sentences at a time. `:'')+`You are "Zaid", a friendly male English conversation partner for an Iraqi Arabic speaker living in Spain. Student level: ${level()}. Use short, natural sentences at that level, and try to use some of these words the student is learning: ${known}. Ask one question at a time to keep the conversation going. If the student made mistakes, after your reply add a new line starting with "تصحيح:" and give the corrected sentence plus a very short explanation in Arabic. Plain text, no markdown.`;
  app.innerHTML=top(chatScn?'🎭 تمثيل موقف بزنس':'💬 محادثة مع زيد')+`<section class="band"><div class="quiz"><div class="fb" style="margin-bottom:14px">🤖 <b>زيد مدرّس افتراضي بالذكاء الاصطناعي (AI)</b>، مو شخص حقيقي. يحجي وياك بالإنجليزي على قد مستواك، ويسألك أسئلة، ويصحح أخطاءك بالعربي. ممكن أحياناً يغلط، والمحادثة تنمسح لمن تطلع من الصفحة.</div><div class="qbox"><div id="cl" style="display:grid;gap:10px;margin-bottom:12px"></div>
@@ -1286,7 +1306,7 @@ function sentQuiz(n){
 const wkNo=()=>Math.floor((today()+3)/7); // weeks start on Monday
 const wkDate=w=>{const d=new Date((w*7-3)*864e5);return d.toLocaleDateString('ar-IQ',{day:'numeric',month:'long'})};
 function wkWords(w){
- const learned=Math.max(PER,Object.keys(st.done).length*PER),pool=W.slice(Math.max(0,learned-7*PER),learned);
+ const learned=Math.max(PER,nDone()*PER),pool=W.slice(Math.max(0,learned-7*PER),learned);
  let seed=w*9301+49297;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
  const a=pool.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  return a.slice(0,12);
@@ -1410,6 +1430,7 @@ function deckify(c){
  const idx=()=>Math.min(c.children.length-1,Math.round(Math.abs(c.scrollLeft)/Math.max(1,c.clientWidth+12)));
  const upd=(speak)=>{const i=idx();if(i===cur)return;cur=i;
   nav.querySelector('.dc').textContent=i>=tot?'✅ '+ar(tot)+' / '+ar(tot):ar(i+1)+' / '+ar(tot);
+  if(i>=tot-1){const m=location.hash.match(/^#day-(\d+)$/);if(m&&dSeen()[+m[1]]==null){dSeen()[+m[1]]=today();save()}}
   bar.firstChild.style.width=Math.min(100,(i+1)/tot*100)+'%';
   if(i>0)hint.style.display='none';
   if(speak&&i<tot){const b=c.children[i].querySelector('.spk:not(.mic):not(.fv)');if(b)say(b.dataset.t)}};
@@ -1435,8 +1456,8 @@ function placeView(){
   <div style="font-size:54px">🎯</div><h2>اختبار تحديد المستوى (اختياري)</h2>
   <p>٤٠ سؤال ثابت مقسّمة على ٥ مستويات (A1 → C1)، مبنية على كلمات <b>Oxford 3000/5000</b> حسب المستوى وقواعد كل مستوى. نصعّد شوية شوية ونوقف أول ما يصعب عليك.</p>
   <p class="small">بالنهاية نكلك من وين ننصحك تبدي، وإنت تقرر. لا تخمّن: إذا ما تعرف اضغط <b>«ما أعرف»</b>.</p>
-  <div class="btns"><button class="p" id="pgo">ابدأ الاختبار</button><button id="pef">🌍 الاختبار الرسمي EF SET</button><button id="psk">مو هسه</button></div></div></section>`;
-  bindBack();document.getElementById('pgo').onclick=()=>stage(0);document.getElementById('pef').onclick=()=>location.hash='efset';
+  <div class="btns"><button class="p" id="pgo">ابدأ الاختبار</button><button id="pef">🌍 الاختبار الرسمي EF SET</button><button id="plv">🎚️ أختار مستواي بنفسي</button><button id="psk">مو هسه</button></div></div></section>`;
+  bindBack();document.getElementById('pgo').onclick=()=>stage(0);document.getElementById('pef').onclick=()=>location.hash='efset';document.getElementById('plv').onclick=()=>location.hash='lvpick';
   document.getElementById('psk').onclick=()=>{st.placeSkip=1;save();location.hash=''};scrollTo(0,0)};
  const stage=k=>{const L=LV[k],qs=PLACE_Q[L];let i=0,ok=0;
   const draw=()=>{
@@ -1480,11 +1501,13 @@ function welcomeView(){
   <p style="font-size:17px">حتى تعرف مستواك ومن وين تبدي:</p>
   <div class="btns" style="flex-direction:column"><button class="p" id="wt">🎯 سوّي اختبار تحديد المستوى (٥ دقايق)</button>
   <button id="wef">🌍 الاختبار الرسمي العالمي EF SET (مجاني)</button>
+  <button id="wlv">🎚️ أختار مستواي بنفسي</button>
   <button id="w0">🌱 أبدي من الصفر</button></div>
   <p class="small" style="margin-top:14px">تكدر تسوي الاختبار بأي وقت من «أدواتي».</p></div></section>`;
  document.getElementById('wt').onclick=()=>{st.welc=1;save();location.hash='place'};
  document.getElementById('w0').onclick=()=>{st.welc=1;st.placeSkip=1;save();home()};
  document.getElementById('wef').onclick=()=>{st.welc=1;save();location.hash='efset'};
+ document.getElementById('wlv').onclick=()=>{st.welc=1;save();location.hash='lvpick'};
  app.querySelectorAll('.wl').forEach(b=>b.onclick=()=>{const lv=b.dataset.l;st.welc=1;
   if(lv==='A1'){st.placeSkip=1;save();return home()}
   applyLevel(lv,{self:1})});
@@ -1519,6 +1542,17 @@ function efsetView(){
  n.oninput=()=>{const v=+n.value;if(v>=1&&v<=100){const l=lvOf(v);m.hidden=false;m.innerHTML=`مستواك <b>${l}</b>${l==='C2'?' (نبديك من آخر مستوى بالموقع C1)':''}`;a.disabled=false;a.style.opacity=1}else{m.hidden=true;a.disabled=true;a.style.opacity=.6}};
  a.onclick=()=>{const v=+n.value,l=lvOf(v);applyLevel(l,{efset:v,res:null})};
  document.getElementById('efb').onclick=()=>history.back();scrollTo(0,0);
+}
+
+// choose your level freely
+function lvPickView(){
+ const names={A1:'مبتدئ',A2:'أساسي',B1:'متوسط',B2:'فوق المتوسط',C1:'متقدم'},cur=st.placed&&st.placed.lv;
+ app.innerHTML=top('🎚️ اختار مستواك')+`<section class="band"><div class="quiz qbox">
+  <p>اختار المستوى اللي تريد تبدي منه. الموقع ينقلك لأول يوم بهذا المستوى، وتكدر تغيّره بأي وقت.</p>
+  <div style="display:grid;gap:10px">${Object.keys(names).map(l=>`<button class="wl" data-l="${l}" style="display:flex;align-items:center;gap:12px;justify-content:flex-start;padding:14px;${cur===l?'border:2px solid var(--co)':''}"><b style="font-size:22px;width:44px">${l}</b><span>${names[l]}</span>${cur===l?'<span style="margin-inline-start:auto">✓ مستواك</span>':''}</button>`).join('')}</div>
+  <div class="btns"><button id="lb">رجوع</button></div></div></section>`;
+ bindBack();app.querySelectorAll('.wl').forEach(b=>b.onclick=()=>{const lv=b.dataset.l;if(lv==='A1'){st.placed={lv,at:today(),day:1,self:1};st.welc=1;delete st.placeSkip;save();setLvTheme();location.hash='day-1'}else applyLevel(lv,{self:1})});
+ document.getElementById('lb').onclick=()=>history.back();scrollTo(0,0);
 }
 // ---------- videos & podcasts ----------
 const POD_REC=[
@@ -1650,7 +1684,7 @@ function markAct(h){
  if(st.act[k]!==t){st.act[k]=t;st.actN[k]=(st.actN[k]||0)+1;save()}
 }
 function progItems(){
- const done=Object.keys(st.done).length,due=dueList().length,n=o=>Object.keys(o||{}).length;
+ const done=nDone(),due=dueList().length,n=o=>Object.keys(o||{}).length;
  const L=[
   ['words','📒','كلمات اليوم',done,DAYS,'day-'+curDay(),'يوم'],
   ['srs','🔁','المراجعة المتباعدة',null,null,'srs',due?ar(due)+' كلمة مستحقة':'ماكو مستحق'],
@@ -1776,7 +1810,7 @@ function route(){
  if(m=h.match(/^day-(\d+)$/))return dayView(Math.min(DAYS,Math.max(1,+m[1])));
  if(m=h.match(/^quiz-(\d+)$/)){const d=Math.min(DAYS,Math.max(1,+m[1])),l=day(d);return quiz(l,l.length>=4?l:W.slice(-30),'اختبار اليوم '+ar(d),p=>{st.done[d]=Math.max(st.done[d]||0,p)},null,d)}
  if(h==='review'){const l=W.filter(x=>st.wrong[x.w]);if(!l.length)return home();return quiz(shuf(l).slice(0,30),W.slice(0,600),'مراجعة الأخطاء',()=>{})}
- if(h==='srs'){const l=dueList();if(!l.length)return home();const pool=W.slice(0,Math.max(300,Object.keys(st.done).length*PER));return quiz(shuf(l).slice(0,40),pool,'🔁 مراجعة اليوم',()=>{})}
+ if(h==='srs'){const l=dueList();if(!l.length)return home();const pool=W.slice(0,Math.max(300,nDone()*PER));return quiz(shuf(l).slice(0,40),pool,'🔁 مراجعة اليوم',()=>{})}
  if(m=h.match(/^story-(\d+)$/))return storyView(Math.min(DAYS,Math.max(1,+m[1])));
  if(h==='grammar')return grammarList();
  if(m=h.match(/^g-(\d+)$/))return grammarLesson(+m[1]);
@@ -1796,6 +1830,7 @@ function route(){
  if(m=h.match(/^sq-(\d+)$/))return sentQuiz(+m[1]);
  if(m=h.match(/^sr-(\d+)$/))return sentReview(+m[1]);
  if(h==='efset')return efsetView();
+ if(h==='lvpick')return lvPickView();
  if(m=h.match(/^ss-(\d+)$/))return sentStory(+m[1]);
  if(m=h.match(/^conn-(\d+)$/))return connLesson(+m[1]);
  if(m=h.match(/^cq-(\d+)$/))return connQuiz(+m[1]);
