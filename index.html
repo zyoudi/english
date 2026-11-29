@@ -181,6 +181,71 @@ body[data-lv=C2] .hero h1{color:#ffd84a}
 @media(max-width:600px){.heroGrid{grid-template-columns:1fr}.hero .deck{height:200px;order:-1;margin:6px 10px 10px}.deck .w{font-size:32px}.cards{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.deck .c:last-child{animation:in .5s ease}@keyframes in{from{transform:translateY(16px);opacity:0}}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== clean professional layer ===== */
+.hx{padding:18px max(5vw,16px) 26px}
+.hx .wrap{max-width:640px}
+.xtop{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.xtop>div{display:flex;flex-direction:column;line-height:1.2;margin-inline-end:auto}
+.xtop small{opacity:.8;font-size:13px}.xtop b{font-size:20px}
+.xtop button{background:#ffffff2e;color:#fff;min-width:44px;font-size:18px;padding:0}
+.xsel{display:flex;align-items:center;gap:10px;background:#ffffff26;border-radius:14px;padding:4px 6px 4px 12px;margin-bottom:14px}
+.xsel span{font-size:13px;opacity:.85;padding-inline-start:6px}
+.xsel select{flex:1;min-height:40px;border:0;border-radius:10px;background:#fff;color:#10303a;font:600 15px inherit;padding:0 10px}
+.xtoday{background:var(--card);color:var(--ink);border-radius:24px;padding:18px;box-shadow:0 18px 40px #06404a33}
+.xth{display:flex;align-items:flex-end;gap:10px}
+.xth>div:first-child{margin-inline-end:auto}
+.xth small{color:var(--mute);font-size:13px}
+.xtoday h1{color:var(--ink)!important;font-size:26px;margin:2px 0 0;line-height:1.3}
+.xpct{text-align:center;line-height:1.1}.xpct b{font-size:24px;color:var(--coD);display:block}.xpct small{font-size:11px}
+.xtoday .bar{margin:12px 0 14px;background:var(--co2)}
+.xsteps{display:grid;gap:8px}
+.xs{display:flex;align-items:center;gap:12px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:8px 12px;min-height:54px;text-align:start}
+.xs i{font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--co2);font-size:16px;flex:none}
+.xs span{display:flex;flex-direction:column;line-height:1.3}.xs b{font-size:15px}.xs small{font-size:12px;color:var(--mute)}
+.xs.ok i{background:var(--g);color:#fff;font-weight:800}
+.xs.ok b{color:var(--mute)}
+.hx .go{width:100%;margin-top:14px;background:var(--co);color:#fff;min-height:52px;font-size:17px;box-shadow:none}
+.xban{width:100%;display:flex;align-items:center;gap:12px;background:#fff7d6;color:#3a2a00;border:1px solid #f3dc87;border-radius:16px;padding:12px 14px;margin-bottom:16px;text-align:start;min-height:64px}
+.xban i{font-style:normal;font-size:24px}.xban span{display:flex;flex-direction:column;flex:1}.xban small{opacity:.8}.xban em{font-style:normal;font-size:22px;opacity:.5}
+.xstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.xstats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center;line-height:1.25}
+.xstats b{display:block;font-size:20px;color:var(--coD)}.xstats small{font-size:11px;color:var(--mute)}
+.xh{font-size:17px;margin:22px 0 10px;color:var(--ink)}
+.xtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.xt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px;min-height:104px;text-align:start;box-shadow:0 4px 14px #0f3b3a0a}
+.xt i{font-style:normal;font-size:24px;margin-bottom:6px}
+.xt b{font-size:15px}.xt small{font-size:12px;color:var(--mute)}
+.xt:hover,.xr:hover{border-color:var(--co)}
+.xrows{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.xr{width:100%;display:flex;align-items:center;gap:12px;background:transparent;color:var(--ink);border:0;border-radius:0;padding:0 14px;min-height:54px;text-align:start}
+.xr+.xr{border-top:1px solid var(--line)}
+.xr i{font-style:normal;width:26px;text-align:center}.xr b{font-size:15px;font-weight:600}.xr small{margin-inline-start:auto;color:var(--mute);font-size:13px}.xr em{font-style:normal;color:var(--mute);font-size:20px}
+.xr:hover{transform:none}
+.xlink{background:none!important;color:var(--mute)!important;text-decoration:underline;min-height:32px}
+/* day cards */
+.xtools{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+.xtools button{background:var(--co2);color:var(--ink);min-height:40px;font-size:14px}
+.card{border:1px solid var(--line)!important;border-top:1px solid var(--line)!important;box-shadow:0 8px 26px #0f3b3a12;border-radius:24px}
+.card:hover{transform:none;box-shadow:0 8px 26px #0f3b3a12}
+.card .w{background:none!important;color:var(--coD)!important;padding:0!important}
+.card .spk:hover{background:var(--co2);color:var(--ink)}
+.xc{gap:10px!important;padding:22px 18px!important}
+.xw{display:flex;align-items:center;justify-content:center;gap:10px}
+.xw .w{font-size:38px!important;font-weight:800;letter-spacing:-.5px;margin:0!important}
+.xw .spk{min-width:44px;min-height:44px;border-radius:50%;background:var(--co2)}
+.xm{display:flex;align-items:center;justify-content:center;gap:8px}
+.xm .ar{font-size:19px}
+.xm .fv{background:none;min-width:36px;min-height:36px;padding:0;font-size:18px}
+.xss{display:grid;gap:4px;margin-top:6px;border-top:1px solid var(--line);padding-top:10px}
+.sen+.sen{border-top:0!important}
+.sen .spk{background:var(--co2);border-radius:50%}
+.sen .mic{background:transparent;opacity:.6}
+.sen mark{background:none!important;color:var(--coD);font-weight:700;padding:0;border:0!important;box-shadow:none!important}
+.swdeck>.card{min-height:58vh}
+.dhint{display:none}
+.hub button{border:1px solid var(--line)!important;box-shadow:0 4px 14px #0f3b3a0a}
+.hub button:hover{box-shadow:0 6px 18px #0f3b3a14;border-color:var(--co)!important}
 </style>
 </head>
 <body>
@@ -455,63 +520,77 @@ const top=(t,extra='')=>`<div class="top"><button id="bk">→ الرئيسية</
 const bindBack=()=>{const b=document.getElementById('bk');if(b)b.onclick=()=>{location.hash=''}};
 // ---------- views ----------
 function home(){
- const done=Object.keys(st.done).length,cd=curDay(),w=day(cd)[0]||{w:'',a:'',s:['']},learned=Math.min(done*PER,W.length),wrongN=Object.keys(st.wrong).length,due=dueList().length;
- app.innerHTML=`<header class="hero"><div class="wrap heroGrid"><div>
- <div class="who"><span>👋 ${esc(me.name)}</span><span class="lvl">مستواك ${level()}</span><button id="st">⚙️ الإعدادات</button><button id="lo">تسجيل خروج</button></div>
- <div class="small" style="opacity:.9;margin-bottom:6px">اختار القسم:</div><div class="trk">${Object.keys(TRK).map(k=>`<button data-t="${k}" class="${trk()===k?'on':''}">${TRK[k][0]} ${TRK[k][1]}</button>`).join('')}</div>
- <h1>${trk()!=='gen'?TRK[trk()][0]+' ':''}${ar(W.length)} كلمة${TRK[trk()][2]}، ${ar(PER)} كل يوم</h1>
- <p class="sub">كلمات بجمل ونطق، ومراجعة متباعدة حتى ما تنسى، وتمرين نطق وقواعد وقصص ومدرّس ذكي.</p>
- <div class="stats"><div class="stat"><b>${ar(done)}</b><span>يوم من ${ar(DAYS)}</span></div><div class="stat"><b>${ar(learned)}</b><span>كلمة درستها</span></div><div class="stat"><b>${ar(mastered())}</b><span>ثابتة بالذاكرة</span></div><div class="stat"><b>${ar(avg())}%</b><span>معدل اختباراتك</span></div></div>
- <div class="bar"><i style="width:${(done/DAYS*100).toFixed(1)}%"></i></div>${lvBar()}
- <button class="go" id="go">${due?`🔁 مراجعة اليوم أولاً (${ar(due)})`:`${done?'أكمل':'ابدأ'} اليوم ${ar(cd)} ←`}</button>
- </div><div class="deck"><div class="c"></div><div class="c"></div><div class="c" id="hc" style="cursor:pointer;transition:opacity .35s"><div class="small" style="opacity:.6;font-size:12px">من كلمات اليوم ${ar(cd)}</div><div class="w">${esc(w.w)}</div><div class="m">${esc(w.a)}</div><div class="s">${esc(w.s[0])}</div></div></div></div></header>
+ const done=Object.keys(st.done).length,cd=curDay(),learned=Math.min(done*PER,W.length),wrongN=Object.keys(st.wrong).length,due=dueList().length;
+ const t=trk(),dl=(day(cd)[0]||{}).l||'',qd=st.done[cd]!=null,sd=!!LS.get('v30story'+sfx()+cd,null);
+ const sx=slNext();
+ const step=(ok,ic,t1,t2,h)=>`<button class="xs ${ok?'ok':''}" data-h="${h}"><i>${ok?'✓':ic}</i><span><b>${t1}</b><small>${t2}</small></span></button>`;
+ const tile=(h,ic,t1,t2)=>`<button class="xt" data-h="${h}"><i>${ic}</i><b>${t1}</b>${t2?`<small>${t2}</small>`:''}</button>`;
+ const row=(h,ic,t1,t2)=>`<button class="xr" data-h="${h}"><i>${ic}</i><b>${t1}</b><small>${t2||''}</small><em>‹</em></button>`;
+ app.innerHTML=`<header class="hero hx"><div class="wrap">
+ <div class="xtop"><div><small>أهلاً</small><b>${esc(me.name)}</b></div><span class="lvl">${level()}</span><button id="st" aria-label="الإعدادات">⚙️</button></div>
+ <label class="xsel"><span>القسم</span><select id="trs">${Object.keys(TRK).map(k=>`<option value="${k}" ${t===k?'selected':''}>${TRK[k][0]}  ${TRK[k][1]}</option>`).join('')}</select></label>
+ <div class="xtoday">
+  <div class="xth"><div><small>${TRK[t][0]} ${TRK[t][1]}</small><h1>اليوم ${ar(cd)} <span class="lt">${dl}</span></h1></div><div class="xpct"><b>${ar(done)}</b><small>من ${ar(DAYS)} يوم</small></div></div>
+  <div class="bar"><i style="width:${(done/DAYS*100).toFixed(1)}%"></i></div>
+  <div class="xsteps">
+   ${step(!due,'🔁','المراجعة',due?ar(due)+' كلمة مستحقة':'ما بيها شي اليوم','srs')}
+   ${step(qd,'📒','كلمات اليوم',ar(day(cd).length)+' كلمة بجملها','day-'+cd)}
+   ${step(qd,'✅','الاختبار',qd?ar(st.done[cd])+'%':'بعد الكلمات','quiz-'+cd)}
+   ${step(sd,'📖','قصة اليوم','كل كلمات اليوم بقصة','story-'+cd)}
+  </div>
+  <button class="go" id="go">${due?'ابدأ بالمراجعة':qd?'كمّل اليوم '+ar(cd+1>DAYS?cd:cd):'ابدأ اليوم '+ar(cd)} ←</button>
+ </div></div></header>
  <section class="band"><div class="wrap">
- <div class="hub">
-  <button data-h="srs" class="h1"><b>🔁 المراجعة المتباعدة</b><span>${due?ar(due)+' كلمة مستحقة اليوم':'لا شيء مستحق، أحسنت'}</span></button>
-  <button data-h="day-${cd}" class="h2"><b>📒 كلمات اليوم ${ar(cd)}</b><span>٣٠ كلمة + اختبار</span></button>
-  <button data-h="grammar" class="h3"><b>📘 القواعد</b><span>${ar(Object.keys(st.gram).length)} من ${ar(G.length)} درس</span></button>
-  ${ai?`<button data-h="chat" class="h4"><b>💬 محادثة مع زيد</b><span>احچي واكتب بالإنجليزي</span></button>`:''}
-  <button data-h="listen" class="h5"><b>🎧 استماع وإملاء</b><span>اسمع الجملة واكتبها</span></button>
-  <button data-h="${(()=>{const x=slNext();return x&&x.mode==='test'?'sq-'+x.n:'sent'})()}" class="h3"><b>💬 أهم ١٠٠٠ جملة</b><span>${(()=>{const x=slNext();return !x?'خلصتهن كلهن 🎉':x.mode==='test'?'📝 اختبار جمل أمس ينتظرك':ar(Object.keys(st.sent||{}).length)+' من '+ar(SL.length)+' درس، ١٠ جمل كل يوم'})()}</span></button>
-  <button data-h="week" class="h2"><b>✍️ قصة الأسبوع</b><span>${(st.wk||{})[wkNo()]?'كتبتها هذا الأسبوع ✅ '+ar(st.wk[wkNo()].score)+'%':'اكتب قصة وزيد يصححها لك'}</span></button>
-  <button data-h="conn" class="h6"><b>🔗 ربط الجمل</b><span>${ar(Object.keys(st.conn||{}).length)} من ${ar(CONN_DATA.length)} دروس: and, but, because, so...</span></button>
-  <button data-h="biz" class="h1"><b>🎭 مواقف البزنس</b><span>١٠ وحدات: اجتماعات، إيميلات، مكالمات، تفاوض...</span></button>
-  <button data-h="fav" class="h5"><b>⭐ كلماتي المفضلة</b><span>${ar(Object.keys(st.fav).length)} كلمة</span></button>
-  <button data-h="mine" class="h4"><b>➕ كلماتي الخاصة</b><span>${ar((st.custom||[]).length)} كلمة، أضف كلمات الطيران والشغل</span></button>
-  <button data-h="settings" class="h3"><b>⚙️ الإعدادات</b><span>الحساب، الصوت، الشكل</span></button>
-  <button data-h="plan" class="h6"><b>🗺️ خطة ٦ أشهر</b><span>روتين يومي ونصائح</span></button>
-  ${wrongN?`<button data-h="review" class="h2"><b>❗ أخطائي</b><span>${ar(wrongN)} كلمة</span></button>`:''}
+ ${sx&&sx.mode==='test'?`<button class="xban" data-h="sq-${sx.n}"><i>📝</i><span><b>اختبار جمل أمس ينتظرك</b><small>درس ${ar(sx.n+1)} · بعده ينفتح الدرس الجديد</small></span><em>‹</em></button>`:''}
+ ${!st.placed?`<button class="xban" data-h="place"><i>🎯</i><span><b>اختبار تحديد المستوى</b><small>٥ دقايق، وتبدي من المستوى المناسب إلك</small></span><em>‹</em></button>`:''}
+ <div class="xstats"><div><b>${ar(learned)}</b><small>كلمة درستها</small></div><div><b>${ar(mastered())}</b><small>ثابتة بالذاكرة</small></div><div><b>${ar(avg())}%</b><small>معدل الاختبارات</small></div></div>
+ <h2 class="xh">تعلّم</h2>
+ <div class="xtiles">
+  ${tile(sx&&sx.mode!=='test'?'sl-'+sx.n:'sent','💬','أهم ١٠٠٠ جملة',ar(Object.keys(st.sent||{}).length)+' / '+ar(SL.length)+' درس')}
+  ${tile('grammar','📘','القواعد',ar(Object.keys(st.gram).length)+' / '+ar(G.length))}
+  ${tile('conn','🔗','ربط الجمل',ar(Object.keys(st.conn||{}).length)+' / '+ar(CONN_DATA.length))}
+  ${tile('chat','🤖','محادثة مع زيد','مدرّس ذكي')}
+  ${tile('week','✍️','قصة الأسبوع',(st.wk||{})[wkNo()]?'✅ '+ar(st.wk[wkNo()].score)+'%':'هذا الأسبوع')}
+  ${tile('listen','🎧','استماع وإملاء','')}
+  ${tile('biz','🎭','مواقف البزنس','١٠ وحدات')}
+  ${tile('days','📅','كل الأيام',ar(done)+' / '+ar(DAYS))}
  </div>
- <h2>كل الأيام</h2><div class="days">${Array.from({length:DAYS},(_,i)=>{const d=i+1,s=st.done[d];const lv=(day(d)[0]||{}).l,pv=d>1?(day(d-1)[0]||{}).l:'';return `${lv!==pv?`<div class="lvh">مستوى ${lv}</div>`:''}<button data-d="${d}" class="${s!=null?'done':''} ${s!=null&&s<70?'lo':''} ${d===cd?'cur':''}">${ar(d)}<small>${s!=null?ar(s)+'%':''}</small></button>`}).join('')}</div>
+ <h2 class="xh">أدواتي</h2>
+ <div class="xrows">
+  ${wrongN?row('review','❗','أخطائي',ar(wrongN)+' كلمة'):''}
+  ${row('fav','⭐','المفضلة',ar(Object.keys(st.fav).length)+' كلمة')}
+  ${row('mine','➕','كلماتي الخاصة',ar((st.custom||[]).length)+' كلمة')}
+  ${row('place','🎯','اختبار تحديد المستوى',st.placed?'نتيجتك '+st.placed.lv:'ما سويته بعد')}
+  ${row('plan','🗺️','خطة ٦ أشهر','الروتين اليومي')}
+  ${row('settings','⚙️','الإعدادات','الحساب، الصوت، الشكل')}
+ </div>
+ <p class="small" style="text-align:center;margin-top:22px"><button id="lo" class="xlink">تسجيل خروج</button></p>
  </div></section>`;
- document.getElementById('go').onclick=()=>location.hash=due?'srs':'day-'+cd;
+ document.getElementById('go').onclick=()=>location.hash=due?'srs':qd&&cd<DAYS?'day-'+(cd):'day-'+cd;
  document.getElementById('lo').onclick=logout;
- {const hc=document.getElementById('hc');if(hc){const L=day(cd).filter(x=>x.w.length>2);let k=0;hc.onclick=()=>location.hash='day-'+cd;
-  clearInterval(window._hcT);window._hcT=setInterval(()=>{if(!document.body.contains(hc)||!L.length){clearInterval(window._hcT);return}k=(k+1)%L.length;const x=L[k];hc.style.opacity=0;setTimeout(()=>{hc.querySelector('.w').textContent=x.w;hc.querySelector('.m').textContent=x.a;hc.querySelector('.s').textContent=x.s[0];hc.style.opacity=1},350)},3500);
-  const x0=L[0];if(x0){hc.querySelector('.w').textContent=x0.w;hc.querySelector('.m').textContent=x0.a;hc.querySelector('.s').textContent=x0.s[0]}}}
- app.querySelectorAll('.trk button').forEach(b=>b.onclick=()=>{setTrack(b.dataset.t);setLvTheme();home()});
- setTimeout(checkLevelUp,300);
  document.getElementById('st').onclick=()=>location.hash='settings';
- app.querySelectorAll('.hub button').forEach(b=>b.onclick=()=>location.hash=b.dataset.h);
- app.querySelectorAll('.days button').forEach(b=>b.onclick=()=>location.hash='day-'+b.dataset.d);
+ document.getElementById('trs').onchange=e=>{setTrack(e.target.value);setLvTheme();home()};
+ app.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>location.hash=b.dataset.h);
+ setTimeout(checkLevelUp,300);
  scrollTo(0,0);
+}
+function daysView(){
+ const cd=curDay();
+ app.innerHTML=top('📅 كل الأيام')+`<section class="band"><div class="wrap"><div class="days">${Array.from({length:DAYS},(_,i)=>{const d=i+1,s=st.done[d];const lv=(day(d)[0]||{}).l,pv=d>1?(day(d-1)[0]||{}).l:'';return `${lv!==pv?`<div class="lvh">مستوى ${lv}</div>`:''}<button data-d="${d}" class="${s!=null?'done':''} ${s!=null&&s<70?'lo':''} ${d===cd?'cur':''}">${ar(d)}<small>${s!=null?ar(s)+'%':''}</small></button>`}).join('')}</div></div></section>`;
+ bindBack();app.querySelectorAll('.days button').forEach(b=>b.onclick=()=>location.hash='day-'+b.dataset.d);scrollTo(0,0);
 }
 function relChips(list,label){const l=list.filter(x=>BY[x.toLowerCase()]);return l.length?`<div class="rel ${label.includes('بالشكل')?'f':'m'}"><span>${label}:</span>${l.map(x=>`<button class="rw" data-w="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
 function dayView(d){
  const ws=day(d);
- app.innerHTML=top('اليوم '+ar(d)+' <span class="lt">'+((ws[0]||{}).l||'')+'</span>','<button class="q" id="qz">ابدأ الاختبار</button>')+`
+ app.innerHTML=top('اليوم '+ar(d)+' <span class="lt">'+((ws[0]||{}).l||'')+'</span>','<button class="q" id="qz">الاختبار</button>')+`
  <section class="band"><div class="wrap">
- <div class="tools"><button id="all">🔊 استمع لكل الجمل</button><button id="hid">أخفِ المعنى</button>
- <label>سرعة النطق <input id="rt" type="range" min="0.5" max="1.2" step="0.05" value="${st.rate}"></label></div>
- ${dict?'<p class="small">🎤 اضغط المايك جنب الجملة واقرأها بصوتك، والموقع يقيّم نطقك.</p>':''}
- <div class="cards" id="cards">${ws.map((x,i)=>`<div class="card c${i%4}"><div class="row"><span class="n">${(d-1)*PER+i+1}</span><span class="w">${esc(x.w)}</span><span class="lt">${x.l||""}</span><button class="spk fv" data-w="${esc(x.w)}" aria-label="مفضلة">${st.fav[x.w]?'⭐':'☆'}</button><button class="spk" data-t="${esc(x.w)}" aria-label="انطق الكلمة">🔊</button></div>
- <div class="ar">${esc(x.a)}</div>
- ${x.s.map(s=>`<div class="sen"><button class="spk" data-t="${esc(s)}" aria-label="انطق الجملة">▶</button><span>${hl(s,x.w)}</span>${dict?`<button class="spk mic" data-t="${esc(s)}" aria-label="سجّل نطقك">🎤</button>`:''}</div><div class="pr small" hidden></div>`).join('')}
- ${relChips(x.f,'تشبهها بالشكل')}${relChips(x.m,'قريبة بالمعنى')}<div class="tip" hidden></div></div>`).join('')}</div>
- ${ai?`<div class="qbox" style="margin-top:18px"><h2>✍️ اكتب ٣ جمل بكلمات اليوم</h2><p class="small">اكتب جمل عن حياتك باستخدام كلمات اليوم، والمدرّس يصححها لك ويشرح الأخطاء بالعربي.</p>
- <textarea id="wr" rows="4" dir="ltr" style="width:100%;border-radius:12px;border:2px solid var(--line);padding:10px;font:16px inherit;background:var(--card);color:var(--ink)"></textarea>
- <div class="btns"><button class="p" id="wrb">صحّح لي</button></div><div id="wro" class="fb" hidden style="white-space:pre-wrap"></div></div>`:''}
- <div class="btns"><button class="p" id="qz2">انتهيت؟ ابدأ اختبار اليوم ${ar(d)}</button><button id="sty">📖 قصة اليوم</button></div>
+ <div class="xtools"><button id="all">🔊 اسمع الكل</button><button id="hid">👁 أخفِ المعنى</button></div>
+ <div class="cards" id="cards">${ws.map((x,i)=>`<div class="card xc">
+  <div class="xw"><span class="w" dir="ltr">${esc(x.w)}</span><button class="spk" data-t="${esc(x.w)}" aria-label="انطق الكلمة">🔊</button></div>
+  <div class="xm"><span class="ar">${esc(x.a)}</span><span class="lt">${x.l||''}</span><button class="spk fv" data-w="${esc(x.w)}" aria-label="مفضلة">${st.fav[x.w]?'⭐':'☆'}</button></div>
+  <div class="xss">${x.s.map(s=>`<div class="sen"><button class="spk" data-t="${esc(s)}" aria-label="انطق الجملة">▶</button><span>${hl(s,x.w)}</span>${dict?`<button class="spk mic" data-t="${esc(s)}" aria-label="سجّل نطقك">🎤</button>`:''}</div><div class="pr small" hidden></div>`).join('')}</div>
+ </div>`).join('')}</div>
+ <div class="btns"><button class="p" id="qz2">✅ اختبار اليوم ${ar(d)}</button><button id="sty">📖 قصة اليوم</button></div>
  </div></section>`;
  bindBack();
  document.getElementById('qz').onclick=document.getElementById('qz2').onclick=()=>location.hash='quiz-'+d;
@@ -519,19 +598,11 @@ function dayView(d){
  app.querySelectorAll('.spk:not(.mic):not(.fv)').forEach(b=>b.onclick=()=>say(b.dataset.t));
  app.querySelectorAll('.fv').forEach(b=>b.onclick=()=>{const w=b.dataset.w;if(st.fav[w])delete st.fav[w];else st.fav[w]=1;b.textContent=st.fav[w]?'⭐':'☆';save()});
  app.querySelectorAll('.mic').forEach(b=>b.onclick=()=>startPron(b,b.dataset.t,b.closest('.sen').nextElementSibling));
- app.querySelectorAll('.rw').forEach(b=>b.onclick=()=>{const x=BY[b.dataset.w.toLowerCase()],t=b.closest('.card').querySelector('.tip');t.hidden=false;t.textContent='';const s=document.createElement('div');s.dir='ltr';s.style.textAlign='left';s.textContent=x.w+' — '+x.s[0];t.append(x.a,s);say(x.w)});
- document.getElementById('rt').oninput=e=>{st.rate=+e.target.value;save()};
- const hb=document.getElementById('hid');hb.onclick=()=>{const c=document.getElementById('cards');c.classList.toggle('hide');hb.textContent=c.classList.contains('hide')?'أظهر المعنى':'أخفِ المعنى'};
+ const hb=document.getElementById('hid');hb.onclick=()=>{const c=document.getElementById('cards');c.classList.toggle('hide');hb.textContent=c.classList.contains('hide')?'👁 أظهر المعنى':'👁 أخفِ المعنى'};
  let playing=false;const ab=document.getElementById('all');
- ab.onclick=()=>{if(playing){playing=false;try{speechSynthesis.cancel()}catch(e){}ab.textContent='🔊 استمع لكل الجمل';return}
+ ab.onclick=()=>{if(playing){playing=false;try{speechSynthesis.cancel()}catch(e){}ab.textContent='🔊 اسمع الكل';return}
   playing=true;ab.textContent='⏹ إيقاف';const q=[];ws.forEach(x=>{q.push(x.w);x.s.forEach(s=>q.push(s))});let i=0;
-  const nx=()=>{if(!playing||i>=q.length){playing=false;ab.textContent='🔊 استمع لكل الجمل';return}say(q[i++],()=>setTimeout(nx,400))};nx()};
- const wb=document.getElementById('wrb');
- if(wb)wb.onclick=async()=>{const txt=document.getElementById('wr').value.trim(),o=document.getElementById('wro');if(!txt)return;o.hidden=false;o.textContent='جاري التصحيح…';wb.disabled=true;
-  try{const r=await ai(`You are a kind English teacher for an Arabic speaker (Iraqi). Level: ${level()}. Today's words: ${ws.map(x=>x.w).join(', ')}.
-Correct the student's sentences below. For each sentence: write the corrected English sentence, then one short line in simple Arabic explaining any mistake (or "ممتاز ✅" if correct). Then give one tip in Arabic. Plain text only, no markdown.
-Student sentences:
-${txt}`,{onText:({text})=>{o.textContent=text}});o.textContent=r.text}catch(e){o.textContent='تعذّر التصحيح الآن.\n⚙️ '+String(e&&e.message||e).slice(0,300)}wb.disabled=false};
+  const nx=()=>{if(!playing||i>=q.length){playing=false;ab.textContent='🔊 اسمع الكل';return}say(q[i++],()=>setTimeout(nx,400))};nx()};
  scrollTo(0,0);
 }
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -643,7 +714,7 @@ async function initAI(){
   let noStream=false;
   const aiRaw=async(input,opts={})=>{
    const prompt=typeof input==='string'?input:input.map(m=>(m.role==='user'?'Student: ':'Tutor: ')+m.content).join('\n\n')+'\n\nTutor:';
-   let lastErr=null;
+   let lastErr=null;const tried=[];
    for(const name of tryModels){
     try{
      const model=M.getGenerativeModel(g,{model:name});
@@ -653,9 +724,11 @@ async function initAI(){
      if(!streamed){const r=await model.generateContent(prompt);text=r.response.text();if(opts.onText)opts.onText({text})}
      if(good!==name){good=name;LS.set('v30model2',name)}
      return{text};
-    }catch(e){lastErr=e;const s=String(e&&e.message||e);if(!/not found|404|not supported|unsupported|NOT_FOUND|load failed|failed to fetch|network|503|overloaded|UNAVAILABLE|429|quota|RESOURCE_EXHAUSTED|rate/i.test(s))break}
+    }catch(e){lastErr=e;const s=String(e&&e.message||e);const code=(s.match(/\[(\d{3})/)||[])[1]||(/load failed|failed to fetch/i.test(s)?'net':'?');tried.push(name.replace('gemini-','')+': '+code);if(!/not found|404|not supported|unsupported|NOT_FOUND|load failed|failed to fetch|network|503|overloaded|UNAVAILABLE|429|quota|RESOURCE_EXHAUSTED|rate/i.test(s))break}
    }
-   throw lastErr;
+   const all429=tried.length&&tried.every(t=>/429/.test(t));
+   const msg=(all429?'خلص الحد المجاني لكل موديلات Gemini بهالمشروع (429). ':'')+'[جرّبت: '+tried.join(' | ')+']\n'+String(lastErr&&lastErr.message||lastErr).slice(0,220);
+   throw new Error(msg);
   };
   ai=(input,opts={})=>Promise.race([aiRaw(input,opts),new Promise((_,rej)=>setTimeout(()=>rej(new Error('انتهى وقت الانتظار (45 ثانية) بدون رد من الخادم')),45000))]);
  }catch(e){ai=null}
@@ -1274,6 +1347,53 @@ function deckify(c){
  upd(false);
 }
 try{new MutationObserver(()=>{document.querySelectorAll('#app .cards:not([data-dk])').forEach(c=>{deckify(c);trFill(c)})}).observe(document.getElementById('app')||document.body,{childList:true,subtree:false})}catch(e){}
+// ---------- placement test (تحديد المستوى) ----------
+function placeView(){
+ const LV=['A1','A2','B1','B2','C1'],N=8;
+ const pool=l=>BASE.filter(x=>x.l===l&&x.w.length>2&&x.w[0]===x.w[0].toLowerCase()&&x.s&&x.s.length);
+ const res={};let li=0;
+ const intro=()=>{app.innerHTML=top('🎯 تحديد المستوى')+`<section class="band"><div class="quiz qbox" style="text-align:center">
+  <div style="font-size:54px">🎯</div><h2>خلّي نعرف مستواك</h2>
+  <p>اختبار قصير (٣–٥ دقايق). نبدي بكلمات سهلة ونصعّد شوية شوية، ونوقف أول ما يصعب عليك.</p>
+  <p class="small">لا تخمّن: إذا ما تعرف اضغط <b>«ما أعرف»</b>، حتى النتيجة تطلع دقيقة.</p>
+  <div class="btns"><button class="p" id="pgo">ابدأ الاختبار</button><button id="psk">تخطّى، أبدي من الصفر</button></div></div></section>`;
+  bindBack();document.getElementById('pgo').onclick=()=>stage(0);
+  document.getElementById('psk').onclick=()=>{st.placeSkip=1;save();location.hash='';home()};scrollTo(0,0)};
+ const stage=k=>{li=k;const L=LV[k],P=shuf(pool(L)),qs=P.slice(0,N);let i=0,ok=0;
+  const draw=()=>{
+   if(i>=qs.length){const pct=Math.round(ok/qs.length*100);res[L]=pct;if(pct>=70&&k<LV.length-1)return stage(k+1);return finish()}
+   const x=qs[i],kind=i%2?'fill':'mean';let q,opts;
+   if(kind==='mean'){const others=shuf(P.filter(y=>y.a!==x.a)).slice(0,3);opts=shuf([[x.a,1],...others.map(y=>[y.a,0])]);q=`<div class="qk">شنو معنى الكلمة؟</div><div class="qt en">${esc(x.w)}</div>`}
+   else{const sen=x.s[0],re=new RegExp('\\b'+x.w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\w*','i');const m=sen.match(re);
+    if(!m){const others=shuf(P.filter(y=>y.a!==x.a)).slice(0,3);opts=shuf([[x.a,1],...others.map(y=>[y.a,0])]);q=`<div class="qk">شنو معنى الكلمة؟</div><div class="qt en">${esc(x.w)}</div>`}
+    else{const others=shuf(P.filter(y=>y.w!==x.w)).slice(0,3);opts=shuf([[m[0],1],...others.map(y=>[y.w,0])]);q=`<div class="qk">اختار الكلمة الناقصة</div><div class="qt en">${esc(sen.replace(re,'_____'))}</div>`}}
+   app.innerHTML=top('🎯 تحديد المستوى')+`<section class="band"><div class="quiz"><div class="prog"><i style="width:${(k*N+i)/(LV.length*N)*100}%"></i></div><div class="qbox">
+   <div class="small">المرحلة ${ar(k+1)} من ${ar(LV.length)} · سؤال ${ar(i+1)} من ${ar(qs.length)}</div>${q}
+   <div class="opts" style="margin-top:14px">${opts.map((o,j)=>`<button data-j="${j}" class="${kind==='fill'?'en':''}">${esc(o[0])}</button>`).join('')}<button data-j="x" style="opacity:.75">🤷 ما أعرف</button></div></div></div></section>`;
+   bindBack();
+   app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(b.dataset.j!=='x'&&opts[b.dataset.j][1])ok++;i++;draw()});
+   scrollTo(0,0)};
+  draw()};
+ const finish=()=>{
+  let placed=LV.find(l=>res[l]!=null&&res[l]<70)||LV[Object.keys(res).length-1]||'A1';
+  const idx=BASE.findIndex(x=>x.l===placed),startDay=Math.max(1,Math.floor(Math.max(0,idx)/PER)+1);
+  const cur=trk();if(cur!=='gen')setTrack('gen');
+  for(let d=1;d<startDay;d++)if(st.done[d]==null){st.done[d]=100;st.skip[d]=1}
+  const below=LV.slice(0,LV.indexOf(placed));
+  st.sent=st.sent||{};st.sentSeen=st.sentSeen||{};
+  if(typeof SL!=='undefined')SL.forEach((l,n)=>{if(below.includes(l.lv)&&st.sent[n]==null){st.sent[n]=100;st.sentSeen[n]=today()-1}});
+  st.placed={lv:placed,res,at:today()};delete st.placeSkip;save();setLvTheme();
+  const names={A1:'مبتدئ',A2:'أساسي',B1:'متوسط',B2:'فوق المتوسط',C1:'متقدم'};
+  app.innerHTML=top('🎯 نتيجتك')+`<section class="band"><div class="quiz qbox res">
+   <div class="big">${placed}</div><p style="font-size:18px">مستواك: <b>${names[placed]}</b></p>
+   <div style="display:grid;gap:8px;margin:14px 0;text-align:start">${LV.map(l=>`<div style="display:flex;align-items:center;gap:10px"><b style="width:34px">${l}</b><div class="bar" style="flex:1;margin:0"><i style="width:${res[l]||0}%"></i></div><span class="small" style="width:48px">${res[l]!=null?ar(res[l])+'%':'—'}</span></div>`).join('')}</div>
+   <p>${below.length?`تخطّينا كلمات <b>${below.join(' و ')}</b> لأنك تعرفها، وراح تبدي من <b>اليوم ${ar(startDay)}</b> بمستوى ${placed}. وكلما تخلص مستوى ينفتحلك اللي بعده.`:'راح نبدي من الأساس، خطوة خطوة، وكلما تخلص مستوى ينفتحلك اللي بعده.'}</p>
+   <p class="small">تگدر تعيد الاختبار بأي وقت من الصفحة الرئيسية.</p>
+   <div class="btns"><button class="p" id="pst">ابدأ اليوم ${ar(startDay)} ←</button><button id="phm">الرئيسية</button></div></div></section>`;
+  bindBack();document.getElementById('pst').onclick=()=>location.hash='day-'+startDay;document.getElementById('phm').onclick=()=>{location.hash='';home()};
+  setTimeout(()=>celebrate('مستواك '+placed+' 🎯',null),300);scrollTo(0,0)};
+ intro();
+}
 // ---------- plan ----------
 function planView(){
  app.innerHTML=top('🗺️ خطة ٦ أشهر')+`<section class="band"><div class="quiz"><div class="qbox">
@@ -1305,6 +1425,9 @@ function route(){
  if(m=h.match(/^biz-(\d+)$/))return bizUnit(+m[1]);
  if(m=h.match(/^bizrp-(\d+)$/)){const u=BIZ_DATA[+m[1]];if(u)return chatView(u.r,'biz'+m[1])}
  if(h==='plan')return planView();
+ if(h==='place')return placeView();
+ if(!h&&!st.placed&&!st.placeSkip&&!Object.keys(st.done_gen||{}).length&&!Object.keys(st.done||{}).length)return placeView();
+ if(h==='days')return daysView();
  if(h==='conn')return connList();
  if(h==='sent')return sentList();
  if(m=h.match(/^sl-(\d+)$/))return sentLesson(+m[1]);
