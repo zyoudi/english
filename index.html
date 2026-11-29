@@ -628,7 +628,7 @@ Plain text only, no title, no markdown.`;
 
 
 // ---------- AI (Firebase AI Logic / Gemini) ----------
-const AI_MODELS=['gemini-flash-latest','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-4-hydrogen'];
+const AI_MODELS=['gemini-flash-lite-latest','gemini-2.5-flash-lite','gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash-lite','gemini-2.0-flash'];
 const RECAPTCHA_KEY=''; // Fraud Defense key 6Le21jcuAAAAAKgBHNYXI4yOJ5mSoaCXR1QEPwKZ (disabled until verified) // reCAPTCHA v3 site key (public)
 async function initAI(){
  try{
@@ -638,7 +638,7 @@ async function initAI(){
   const app=A.initializeApp(FB,'ai');
   if(RECAPTCHA_KEY){try{const C=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app-check.js`);C.initializeAppCheck(app,{provider:new C.ReCaptchaEnterpriseProvider(RECAPTCHA_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.warn('appcheck',e)}}
   const g=M.getAI(app,{backend:new M.GoogleAIBackend()});
-  let good=LS.get('v30model',null);
+  let good=LS.get('v30model2',null);
   const tryModels=good?[good,...AI_MODELS.filter(x=>x!==good)]:AI_MODELS;
   let noStream=false;
   const aiRaw=async(input,opts={})=>{
@@ -651,9 +651,9 @@ async function initAI(){
      let streamed=false;
      if(opts.onText&&!noStream){try{const r=await model.generateContentStream(prompt);for await(const ch of r.stream){text+=ch.text();opts.onText({text})}streamed=true}catch(se){if(text)throw se;if(!/load failed|failed to fetch|network|fetch-error|aborted/i.test(String(se&&se.message||se)))throw se;noStream=true}}
      if(!streamed){const r=await model.generateContent(prompt);text=r.response.text();if(opts.onText)opts.onText({text})}
-     if(good!==name){good=name;LS.set('v30model',name)}
+     if(good!==name){good=name;LS.set('v30model2',name)}
      return{text};
-    }catch(e){lastErr=e;const s=String(e&&e.message||e);if(!/not found|404|not supported|unsupported|NOT_FOUND|load failed|failed to fetch|network|503|overloaded|UNAVAILABLE/i.test(s))break}
+    }catch(e){lastErr=e;const s=String(e&&e.message||e);if(!/not found|404|not supported|unsupported|NOT_FOUND|load failed|failed to fetch|network|503|overloaded|UNAVAILABLE|429|quota|RESOURCE_EXHAUSTED|rate/i.test(s))break}
    }
    throw lastErr;
   };
