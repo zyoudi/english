@@ -625,15 +625,18 @@ Plain text only, no title, no markdown.`;
 
 // ---------- AI (Firebase AI Logic / Gemini) ----------
 const AI_MODELS=['gemini-flash-latest','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-4-hydrogen'];
+const RECAPTCHA_KEY='6Le21jcuAAAAAKgBHNYXI4yOJ5mSoaCXR1QEPwKZ'; // reCAPTCHA v3 site key (public)
 async function initAI(){
  try{
   const V='12.0.0';
   const A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
   const M=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-ai.js`);
   const app=A.initializeApp(FB,'ai');
+  if(RECAPTCHA_KEY){try{const C=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app-check.js`);C.initializeAppCheck(app,{provider:new C.ReCaptchaEnterpriseProvider(RECAPTCHA_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.warn('appcheck',e)}}
   const g=M.getAI(app,{backend:new M.GoogleAIBackend()});
   let good=LS.get('v30model',null);
   const tryModels=good?[good,...AI_MODELS.filter(x=>x!==good)]:AI_MODELS;
+  let noStream=false;
   ai=async(input,opts={})=>{
    const prompt=typeof input==='string'?input:input.map(m=>(m.role==='user'?'Student: ':'Tutor: ')+m.content).join('\n\n')+'\n\nTutor:';
    let lastErr=null;
@@ -641,11 +644,12 @@ async function initAI(){
     try{
      const model=M.getGenerativeModel(g,{model:name});
      let text='';
-     if(opts.onText){const r=await model.generateContentStream(prompt);for await(const ch of r.stream){text+=ch.text();opts.onText({text})}}
-     else{const r=await model.generateContent(prompt);text=r.response.text()}
+     let streamed=false;
+     if(opts.onText&&!noStream){try{const r=await model.generateContentStream(prompt);for await(const ch of r.stream){text+=ch.text();opts.onText({text})}streamed=true}catch(se){if(text)throw se;if(!/load failed|failed to fetch|network|fetch-error|aborted/i.test(String(se&&se.message||se)))throw se;noStream=true}}
+     if(!streamed){const r=await model.generateContent(prompt);text=r.response.text();if(opts.onText)opts.onText({text})}
      if(good!==name){good=name;LS.set('v30model',name)}
      return{text};
-    }catch(e){lastErr=e;const s=String(e&&e.message||e);if(!/not found|404|not supported|unsupported|NOT_FOUND/i.test(s))break}
+    }catch(e){lastErr=e;const s=String(e&&e.message||e);if(!/not found|404|not supported|unsupported|NOT_FOUND|load failed|failed to fetch|network|503|overloaded|UNAVAILABLE/i.test(s))break}
    }
    throw lastErr;
   };
