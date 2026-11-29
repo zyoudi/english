@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Podcasts – Speaking in 6 Months</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --ink:#1d2433; --muted:#6b7385; --accent:#2f6fed; --ok:#1e9e5a; --line:#e3e6ee; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, "Segoe UI", Tahoma, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:20px 16px 4px; max-width:1000px; margin:auto; }
+  header a { color:var(--accent); text-decoration:none; font-size:14px; }
+  h1 { margin:8px 0 4px; font-size:24px; }
+  .sub { color:var(--muted); margin:0; font-size:14px; }
+  main { max-width:1000px; margin:auto; padding:10px 16px 40px; }
+  .tabs { display:flex; gap:8px; margin-bottom:12px; }
+  .tab { flex:1; background:#fff; border:1px solid var(--line); color:var(--ink); padding:10px 8px; border-radius:12px; font:inherit; font-size:14px; cursor:pointer; line-height:1.3; }
+  .tab.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .tab small { display:block; opacity:.8; font-size:12px; }
+  .progress { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:14px; font-size:14px; }
+  .bar { height:8px; background:var(--line); border-radius:99px; overflow:hidden; margin-top:8px; }
+  .bar i { display:block; height:100%; background:var(--ok); width:0; transition:width .3s; }
+  .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; position:relative; }
+  .card.done { opacity:.6; }
+  .thumb { position:relative; cursor:pointer; }
+  .thumb img { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; background:#ddd; }
+  .dur { position:absolute; bottom:6px; left:6px; background:rgba(0,0,0,.8); color:#fff; font-size:12px; padding:2px 6px; border-radius:4px; direction:ltr; }
+  .num { position:absolute; top:6px; right:6px; background:var(--accent); color:#fff; font-size:12px; font-weight:700; padding:2px 8px; border-radius:99px; }
+  .title { padding:8px 10px 4px; font-size:14px; line-height:1.4; direction:ltr; text-align:left; }
+  .check { display:flex; align-items:center; gap:6px; padding:4px 10px 10px; font-size:13px; color:var(--muted); cursor:pointer; }
+  .msg { color:var(--muted); text-align:center; padding:30px 0; }
+  .player { position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; padding:12px; z-index:10; }
+  .player.on { display:flex; }
+  .pbox { width:100%; max-width:900px; }
+  .frame { position:relative; padding-top:56.25%; background:#000; border-radius:10px; overflow:hidden; }
+  .frame iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .ptitle { color:#fff; margin:10px 2px; direction:ltr; text-align:left; font-size:15px; }
+  .pbtns { display:flex; gap:8px; }
+  .pbtns button { background:#fff; border:0; border-radius:10px; padding:8px 16px; font:inherit; font-weight:600; cursor:pointer; }
+  .pbtns .ok { background:var(--ok); color:#fff; }
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">→ رجوع للكلمات</a>
+  <h1>🎧 بودكاست إنكليزي</h1>
+  <p class="sub">4 ساعات لكل مستوى. خلّص المستوى وانتقل للي بعده.</p>
+</header>
+
+<main>
+  <div class="tabs" id="tabs"></div>
+  <div class="progress" id="progress" hidden><span id="ptext"></span><div class="bar"><i id="pbar"></i></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="msg" id="msg"></div>
+</main>
+
+<div class="player" id="player">
+  <div class="pbox">
+    <div class="frame"><iframe id="pframe" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+    <div class="ptitle" id="ptitle"></div>
+    <div class="pbtns">
+      <button class="ok" id="markDone">✓ خلصته</button>
+      <button id="close">✕ سد</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== الإعدادات ===== */
+const API_KEY = "PASTE_YOUR_API_KEY_HERE";   // ← الصق مفتاح YouTube API هنا
+const HOURS_PER_LEVEL = 4;
+
+// كل مستوى: القناة (الاسم بعد @) + كلمات لازم تكون بعنوان الفيديو
+const LEVELS = [
+  { name: "مبتدئ",  show: "Real Easy English (BBC)", handle: "bbclearningenglish",  titleHas: ["Real Easy English"] },
+  { name: "متوسط",  show: "6 Minute English (BBC)",  handle: "bbclearningenglish",  titleHas: ["6 Minute English"] },
+  { name: "متقدم",  show: "Luke's English Podcast",  handle: "LukesEnglishPodcast", titleHas: [] },
+];
+/* ===================== */
+
+const API = "https://www.googleapis.com/youtube/v3/";
+const CACHE_DAYS = 7;
+const MAX_PAGES = 40;   // حد أعلى للبحث حتى ما يخلص الحد اليومي
+const $ = id => document.getElementById(id);
+let current = 0, playing = null;
+const lists = LEVELS.map(() => null);
+
+function cacheGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function cacheSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+let watched = cacheGet("amony_watched") || {};
+function setWatched(id, val) { if (val) watched[id] = 1; else delete watched[id]; cacheSet("amony_watched", watched); }
+
+async function api(path, params) {
+  const r = await fetch(API + path + "?" + new URLSearchParams({ ...params, key: API_KEY }));
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message);
+  return j;
+}
+
+function isoToSec(iso) {
+  const m = (iso || "").match(/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/) || [];
+  return (+m[1]||0)*86400 + (+m[2]||0)*3600 + (+m[3]||0)*60 + (+m[4]||0);
+}
+function fmt(sec) {
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  return h ? `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}` : `${m}:${String(s).padStart(2,"0")}`;
+}
+function fmtHours(sec) {
+  const h = Math.floor(sec/3600), m = Math.round(sec%3600/60);
+  return (h ? h + " ساعة " : "") + (m ? m + " دقيقة" : "") || "0 دقيقة";
+}
+
+async function buildLevel(i) {
+  const lv = LEVELS[i];
+  const ck = "amony_level_" + i + "_" + lv.handle + "_" + lv.titleHas.join("|");
+  const c = cacheGet(ck);
+  if (c && Date.now() - c.at < CACHE_DAYS * 864e5) return c.videos;
+
+  const ch = await api("channels", { part: "contentDetails", forHandle: lv.handle });
+  if (!ch.items || !ch.items.length) throw new Error("ما لگيت القناة @" + lv.handle);
+  const uploads = ch.items[0].contentDetails.relatedPlaylists.uploads;
+
+  const target = HOURS_PER_LEVEL * 3600;
+  const out = []; let total = 0, token, pages = 0;
+  const wanted = lv.titleHas.map(s => s.toLowerCase());
+
+  while (total < target && pages < MAX_PAGES) {
+    const p = { part: "snippet", playlistId: uploads, maxResults: 50 };
+    if (token) p.pageToken = token;
+    const j = await api("playlistItems", p); pages++;
+    const cand = (j.items || []).map(it => it.snippet).filter(sn =>
+      sn.resourceId && sn.resourceId.videoId &&
+      (!wanted.length || wanted.some(w => sn.title.toLowerCase().includes(w)))
+    );
+    if (cand.length) {
+      const d = await api("videos", { part: "contentDetails", id: cand.map(s => s.resourceId.videoId).join(",") });
+      const durs = {};
+      for (const v of d.items || []) durs[v.id] = isoToSec(v.contentDetails.duration);
+      for (const sn of cand) {
+        const id = sn.resourceId.videoId, sec = durs[id];
+        if (!sec || sec < 120) continue;            // نتجاهل الـ shorts والفيديوهات القصيرة جداً
+        if (total >= target) break;
+        const th = sn.thumbnails || {};
+        out.push({ id, title: sn.title, sec, thumb: (th.medium || th.high || th.default || {}).url || "" });
+        total += sec;
+      }
+    }
+    token = j.nextPageToken;
+    if (!token) break;
+  }
+  out.reverse();   // الأقدم أول
+  cacheSet(ck, { at: Date.now(), videos: out });
+  return out;
+}
+
+function renderTabs() {
+  const t = $("tabs"); t.innerHTML = "";
+  LEVELS.forEach((lv, i) => {
+    const b = document.createElement("button");
+    b.className = "tab" + (i === current ? " on" : "");
+    b.textContent = lv.name;
+    const sm = document.createElement("small"); sm.textContent = lv.show;
+    b.appendChild(sm);
+    b.onclick = () => { current = i; renderTabs(); show(); };
+    t.appendChild(b);
+  });
+}
+
+async function show() {
+  const i = current;
+  $("grid").innerHTML = ""; $("progress").hidden = true;
+  if (!lists[i]) {
+    $("msg").textContent = "جاي يجهّز فيديوهات المستوى...";
+    try { lists[i] = await buildLevel(i); }
+    catch (e) { if (i === current) $("msg").textContent = "صار خطأ: " + e.message; return; }
+  }
+  if (i !== current) return;
+  render();
+}
+
+function render() {
+  const vids = lists[current] || [];
+  const g = $("grid"); g.innerHTML = "";
+  $("msg").textContent = vids.length ? "" : "ما لگيت فيديوهات لهالمستوى.";
+  vids.forEach((v, n) => {
+    const c = document.createElement("div");
+    c.className = "card" + (watched[v.id] ? " done" : "");
+    const th = document.createElement("div"); th.className = "thumb";
+    const img = document.createElement("img"); img.loading = "lazy"; img.src = v.thumb; img.alt = "";
+    const dur = document.createElement("span"); dur.className = "dur"; dur.textContent = fmt(v.sec);
+    const num = document.createElement("span"); num.className = "num"; num.textContent = n + 1;
+    th.append(img, dur, num); th.onclick = () => play(v);
+    const t = document.createElement("div"); t.className = "title"; t.textContent = v.title;
+    const lab = document.createElement("label"); lab.className = "check";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!watched[v.id];
+    cb.onchange = () => { setWatched(v.id, cb.checked); render(); };
+    lab.append(cb, document.createTextNode("خلصته"));
+    c.append(th, t, lab); g.appendChild(c);
+  });
+  const total = vids.reduce((a, v) => a + v.sec, 0);
+  const done = vids.filter(v => watched[v.id]).reduce((a, v) => a + v.sec, 0);
+  $("progress").hidden = !vids.length;
+  $("ptext").textContent = `خلصت ${fmtHours(done)} من ${fmtHours(total)}`;
+  $("pbar").style.width = total ? (done / total * 100) + "%" : "0";
+}
+
+function play(v) {
+  playing = v;
+  $("pframe").src = "https://www.youtube.com/embed/" + v.id + "?autoplay=1&rel=0";
+  $("ptitle").textContent = v.title;
+  $("player").classList.add("on");
+}
+function stop() { $("pframe").src = ""; $("player").classList.remove("on"); playing = null; }
+
+$("close").onclick = stop;
+$("markDone").onclick = () => { if (playing) setWatched(playing.id, true); stop(); render(); };
+$("player").onclick = e => { if (e.target.id === "player") stop(); };
+
+renderTabs();
+if (API_KEY.startsWith("PASTE")) $("msg").textContent = "لازم تحط مفتاح YouTube API داخل الملف (API_KEY).";
+else show();
+</script>
+</body>
+</html>
